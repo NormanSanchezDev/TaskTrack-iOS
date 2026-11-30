@@ -26,6 +26,7 @@ struct TaskTrackApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .ttThemed()
         }
         .modelContainer(sharedModelContainer)
     }
