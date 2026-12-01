@@ -14,6 +14,7 @@ public struct CardModel {
 
     var title: LocalizedStringKey
     var body: LocalizedStringKey
+    var leadingIcon: String?
     var action: () -> Void
 
     public init() {
@@ -25,10 +26,12 @@ public struct CardModel {
     public init(
         title: LocalizedStringKey,
         body: LocalizedStringKey,
+        leadingIcon: String? = nil,
         action: @escaping () -> Void
     ) {
         self.title = title
         self.body = body
+        self.leadingIcon = leadingIcon
         self.action = action
     }
 }
@@ -48,14 +51,21 @@ public struct CardView: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: theme.spacing.xs) {
-            Text(model.title)
-                .font(theme.typography.headline)
-                .foregroundStyle(theme.colors.textPrimary)
+            HStack {
+                if model.leadingIcon != nil {
+                    Image(systemName: model.leadingIcon!)
+                }
+                Text(model.title)
+                    .font(theme.typography.headline)
+                    .foregroundStyle(theme.colors.textPrimary)
+            }
+            .padding(.bottom, 12)
             Text(model.body)
                 .font(theme.typography.subheadline)
                 .foregroundStyle(theme.colors.textSecondary)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 100, alignment: .leading)
+        
         .padding(theme.spacing.lg)
         .ttGlass(in: theme.shapes.large)
         .onTapGesture {

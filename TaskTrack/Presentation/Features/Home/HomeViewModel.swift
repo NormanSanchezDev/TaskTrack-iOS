@@ -12,7 +12,6 @@ import SwiftUI
 @MainActor
 public final class HomeViewModel: ObservableObject {
     
-
     var uiState: HomeUIState
     
     public init() {
@@ -30,27 +29,34 @@ public final class HomeViewModel: ObservableObject {
                 .init(
                     title: LocalizedStringKey("home_pomodoro_card_title"),
                     body: LocalizedStringKey("home_pomodoro_card_body"),
-                         action: {
-                    
-                }),
+                    leadingIcon: "alarm",
+                    action: {
+                        
+                    }),
                 .init(
-                    title: LocalizedStringKey("home_pomodoro_card_title"),
-                    body: LocalizedStringKey("home_pomodoro_card_body"),
+                    title: LocalizedStringKey("home_todo_card_title"),
+                    body: LocalizedStringKey("home_todo_card_body"),
+                    leadingIcon: "pencil.and.list.clipboard",
                     action: {
                         
                     }
                 ),
                 .init(
-                    title: LocalizedStringKey("home_pomodoro_card_title"),
-                    body: LocalizedStringKey("home_pomodoro_card_body"), action: {
+                    title: LocalizedStringKey("home_projects_card_title"),
+                    body: LocalizedStringKey("home_projects_card_body"),
+                    leadingIcon: "rectangle.stack",
+                    action: {
                         
-                    }),
+                    }
+                ),
                 .init(
-                    title: LocalizedStringKey("home_pomodoro_card_title"),
-                    body: LocalizedStringKey("home_pomodoro_card_body"),
-                action: {
-                    
-                })
+                    title: LocalizedStringKey("home_settings_title"),
+                    body: LocalizedStringKey("home_settings_body"),
+                    leadingIcon: "gear",
+                    action: {
+                        
+                    }
+                )
             ]
         )
     }

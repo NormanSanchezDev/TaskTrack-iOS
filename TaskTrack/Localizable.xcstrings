@@ -27,7 +27,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inicia una serie de 25 min y 5 de descanso, al finalizar tienes 20 minutos de descanso para que puedas trabajar de forma ordenada"
+            "value" : "Starts a Pomodoro cycle. 25 + 5 + 25 + 5 + 25 + 20"
           }
         }
       }
@@ -43,6 +43,50 @@
         }
       }
     },
+    "home_projects_card_body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configure your personal and professional projects"
+          }
+        }
+      }
+    },
+    "home_projects_card_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projects"
+          }
+        }
+      }
+    },
+    "home_settings_body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configure your settings"
+          }
+        }
+      }
+    },
+    "home_settings_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        }
+      }
+    },
     "home_title_card" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -50,6 +94,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Welcome again! 👋"
+          }
+        }
+      }
+    },
+    "home_todo_card_body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add your task and manage their status easier"
+          }
+        }
+      }
+    },
+    "home_todo_card_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To Do List"
           }
         }
       }
