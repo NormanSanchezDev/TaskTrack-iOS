@@ -1,0 +1,57 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Xcode user state
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+IDEWorkspaceChecks.plist
+
+# Xcode build output
+build/
+DerivedData/
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+*.xcresult
+timeline.xctimeline
+playground.xcworkspace
+.build/
+
+# Swift Package Manager
+.swiftpm/
+Packages/
+
+# graphify
+graphify-out/
+.graphify/
+
+# rtk
+.rtk/
+*.rtk.log
+
+# AI agent local state
+.claude/settings.local.json
+.claude/worktrees/
+.claude-mem/
+.codegraph/
+.serena/cache/
+.serena/project.local.yml
+
+# Secrets and local config
+.env
+.env.*
+*.xcconfig.local
+Secrets.xcconfig
+*.p12
+*.mobileprovision
+*.cer
+*.pem

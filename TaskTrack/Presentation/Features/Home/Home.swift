@@ -17,6 +17,7 @@ public struct HomeView: View {
                 .font(Font.largeTitle.weight(.bold))
                 .fontWeight(Font.Weight.bold)
                 .foregroundColor(theme.colors.primary)
+        
         }
     }
 }
