@@ -26,6 +26,7 @@
         },
       ],
     },
+    { "kind": "folder", "path": "Shared", "target-membership": [ "TaskTrack", "TaskTrackWatch Watch App" ] },
     { "kind": "folder", "path": "TaskTrackTests", "target-membership": [ "TaskTrackTests" ] },
     { "kind": "folder", "path": "TaskTrackUITests", "target-membership": [ "TaskTrackUITests" ] },
     { "kind": "folder", "path": "TaskTrackWatch Watch App", "target-membership": [ "TaskTrackWatch Watch App" ] },
