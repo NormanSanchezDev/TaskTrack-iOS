@@ -1,0 +1,77 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "" : {
+
+    },
+    "%lld Notes" : {
+
+    },
+    "Diseño" : {
+
+    },
+    "home_body_card" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What do you want to do today?"
+          }
+        }
+      }
+    },
+    "home_pomodoro_card_body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia una serie de 25 min y 5 de descanso, al finalizar tienes 20 minutos de descanso para que puedas trabajar de forma ordenada"
+          }
+        }
+      }
+    },
+    "home_pomodoro_card_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomodoro"
+          }
+        }
+      }
+    },
+    "home_title_card" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welcome again! 👋"
+          }
+        }
+      }
+    },
+    "Notes" : {
+
+    },
+    "Probar el selector de fecha" : {
+
+    },
+    "Revisar componentes del Design System" : {
+
+    },
+    "Select a Note" : {
+
+    },
+    "Share Note" : {
+
+    },
+    "Watch" : {
+
+    }
+  },
+  "version" : "1.3"
+}

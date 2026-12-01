@@ -13,7 +13,7 @@ struct TaskTrackApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContainerView()
+            HomeView(viewModel: HomeViewModel())
                 .ttThemed()
         }
     }

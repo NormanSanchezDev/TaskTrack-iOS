@@ -50,11 +50,11 @@ rtk ls TaskTrack
 rtk find "*.swift" TaskTrack
 rtk grep "ttThemeApp" TaskTrack
 rtk read TaskTrack/DesignSystem/Theme/TTTheme.swift
-rtk err xcodebuild -scheme TaskTrack -destination 'platform=iOS Simulator,name=iPhone 17' build
-rtk test xcodebuild -scheme TaskTrack -destination 'platform=iOS Simulator,name=iPhone 17' test
+xcodebuild -scheme TaskTrack -destination 'generic/platform=iOS Simulator' -quiet build 2>&1 | rtk grep -E "error:|BUILD"
+xcodebuild -scheme TaskTrack -destination 'platform=iOS Simulator,name=iPhone 17' -quiet test 2>&1 | rtk grep -E "error:|failed|TEST"
 ```
 
-Citar el destino de `xcodebuild` entre comillas simples.
+`xcodebuild` es la excepción al prefijo `rtk`: `rtk err` y `rtk test` rompen el destino entre comillas. Filtrar su salida con `| rtk grep`.
 
 ## Arquitectura: MVVM
 
