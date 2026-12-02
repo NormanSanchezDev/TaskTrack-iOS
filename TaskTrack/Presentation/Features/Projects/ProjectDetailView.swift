@@ -15,6 +15,7 @@ struct ProjectDetailView: View {
     @Environment(\.ttThemeApp) private var theme
     @State private var viewModel: ProjectDetailViewModel
     @State private var editingMilestone: Milestone?
+    @State private var editMode: EditMode = .inactive
 
     init(viewModel: ProjectDetailViewModel) {
         _viewModel = State(initialValue: viewModel)
@@ -43,13 +44,19 @@ struct ProjectDetailView: View {
                 }
             }
         }
+        .environment(\.editMode, $editMode)
+        .onChange(of: viewModel.milestones.isEmpty) { _, isEmpty in
+            if isEmpty {
+                editMode = .inactive
+            }
+        }
         .scrollContentBackground(.hidden)
         .background(theme.colors.background)
         .navigationTitle(title)
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
-                EditButton()
-                    .disabled(viewModel.milestones.isEmpty)
+                Button(editMode.isEditing ? "Done" : "Edit", action: toggleEditMode)
+                    .disabled(!viewModel.allowsEditing(whileEditing: editMode.isEditing))
                 Button("Edit project", systemImage: "pencil") {
                     router.push(.projectForm(projectID: viewModel.projectID))
                 }
@@ -96,7 +103,7 @@ struct ProjectDetailView: View {
             Button(LocalizedStringKey("project_detail_add_milestone"), systemImage: "flag.badge.plus") {
                 editingMilestone = viewModel.newMilestone()
             }
-            .disabled(viewModel.isSavingMilestones)
+            .disabled(!viewModel.canEditMilestones)
         } header: {
             Text(LocalizedStringKey("project_detail_title_milestones"))
         }
@@ -109,6 +116,12 @@ struct ProjectDetailView: View {
     private var title: String {
         guard let project = viewModel.project else { return "Project" }
         return "\(project.emoji) \(project.name)"
+    }
+
+    private func toggleEditMode() {
+        withAnimation {
+            editMode = editMode.isEditing ? .inactive : .active
+        }
     }
 
     private func delete(_ task: TaskItem) {

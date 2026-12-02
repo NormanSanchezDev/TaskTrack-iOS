@@ -4,7 +4,7 @@ aliases: []
 type: testing
 status: active
 created: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-02
 platform:
   - ios
   - watchos
@@ -30,6 +30,7 @@ Declared in `Packages/TaskTrackKit/Tests/TestSupport/Tags/Tag+TaskTrack.swift` a
 | | `.viewModel` | View model suites |
 | | `.persistence` | Suites that touch SwiftData |
 | Feature | `.tasks`, `.projects`, `.pomodoro` | Suites of that feature |
+| | `.milestones` | Suites that cover milestones, together with `.projects` or alone (`SwiftDataMilestoneRepositoryTests`) |
 | Speed | `.slow` | SwiftData or real timers; skipped by `-Fast` plans |
 
 Renaming a tag breaks the `skippedTags` filters in `TestPlans/`.

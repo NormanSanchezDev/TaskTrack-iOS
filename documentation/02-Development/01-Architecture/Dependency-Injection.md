@@ -19,6 +19,7 @@ related:
   - "[[02-Development/06-Guides/Add-a-Use-Case]]"
   - "[[02-Development/01-Architecture/Navigation-Layer]]"
   - "[[02-Development/02-Features/Pomodoro]]"
+  - "[[02-Development/02-Features/Projects]]"
 ---
 
 # Dependency injection
@@ -34,9 +35,10 @@ container: AppContainer {
   mc: ModelContainer
   tr: SwiftDataTaskRepository
   pr: SwiftDataProjectRepository
+  mr: SwiftDataMilestoneRepository
   pomr: SwiftDataPomodoroRepository
   ports: "Pomodoro ports (notifications, Live Activity, widget)"
-  uc: "lazy any XxxUseCase (16)"
+  uc: "lazy any XxxUseCase (19 on iOS)"
 }
 factory: ViewModelFactory
 vm: View models
@@ -44,9 +46,11 @@ app -> container: "AppContainer.live()"
 app -> factory: "ViewModelFactory(container:)"
 container.mc -> container.tr: mainContext
 container.mc -> container.pr: mainContext
+container.mc -> container.mr: mainContext
 container.mc -> container.pomr: mainContext
 container.tr -> container.uc
 container.pr -> container.uc
+container.mr -> container.uc
 container.pomr -> container.uc
 container.ports -> container.uc
 factory -> container.uc: reads
@@ -57,15 +61,18 @@ factory -> vm: init(useCases…)
 
 | Member | Kind | Detail |
 |--------|------|--------|
-| `init(taskRepository:projectRepository:pomodoroRepository:notifications:liveActivity:widget:now:)` | init | Any repository implementation; used with fakes in tests. `pomodoroRepository` is required; the three ports default to the `NoOp…` adapters and `now` to `Date.init` |
-| `init(modelContainer:notifications:liveActivity:widget:)` | init | Builds the three SwiftData repositories on `mainContext` and **retains** the container; ports default to `NoOp…` |
+| `init(taskRepository:projectRepository:milestoneRepository:pomodoroRepository:notifications:liveActivity:widget:now:)` | init | Any repository implementation; used with fakes in tests. The four repositories are required; the three ports default to the `NoOp…` adapters and `now` to `Date.init` |
+| `init(modelContainer:notifications:liveActivity:widget:)` | init | Builds the four SwiftData repositories on `mainContext` and **retains** the container; ports default to `NoOp…` |
 | `live()` | static, throws | On-disk store with `UserNotificationsPomodoroScheduler`, `ActivityKitPomodoroLiveActivityController` and `AppGroupPomodoroWidgetPublisher` |
 | `inMemory()` | static, throws | Empty memory store, `NoOp…` ports |
 | `preview()` | static | Memory store seeded with `SampleData`, `NoOp…` ports |
 | `now` | `let () -> Date` | Clock shared by the Pomodoro use cases and `PomodoroViewModel` |
 | `fetchTasks`, `fetchTask`, `saveTask`, `deleteTask` | `private(set) lazy var` | Task use cases |
-| `fetchProjects`, `fetchProject`, `countProjectTasks`, `saveProject`, `deleteProject`, `ensureDefaultProject` | `private(set) lazy var` | Project use cases |
+| `fetchProjects`, `fetchProject`, `countProjectTasks`, `saveProject`, `deleteProject`, `ensureDefaultProject` | `private(set) lazy var` | Project use cases; `saveProject` receives `now` |
+| `fetchMilestones`, `saveMilestones`, `deleteMilestone`, `fetchProjectStatistics` | `private(set) lazy var` | Milestone and statistics use cases; `saveTask` also receives the milestone repository, `saveMilestones` receives `now`, `fetchProjectStatistics` reads tasks, milestones and Pomodoro sessions |
 | `startPomodoro`, `pausePomodoro`, `resumePomodoro`, `stopPomodoro`, `reconcilePomodoro` | `private(set) lazy var` | Pomodoro use cases; they receive the ports, the task and project repositories and `now`. `FetchFocusStatisticsUseCase` stays in Domain and is registered once a screen consumes it |
+
+The watchOS `AppContainer` has no Pomodoro: `init(taskRepository:projectRepository:milestoneRepository:)` or `init(modelContainer:)`, and ten use cases (tasks and projects). It builds `SwiftDataMilestoneRepository` only because `SaveTaskUseCase` needs it.
 
 ## Pomodoro adapters
 

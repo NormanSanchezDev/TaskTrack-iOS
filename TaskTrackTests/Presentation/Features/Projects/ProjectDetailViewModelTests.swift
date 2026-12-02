@@ -83,6 +83,63 @@ struct ProjectDetailViewModelTests {
         #expect(viewModel.statistics?.milestoneProgress == 1)
     }
 
+    @Test("Deleting the last milestone keeps the edit toggle available to leave edit mode")
+    func editToggleAfterDeletingLastMilestone() async throws {
+        let viewModel = makeViewModel()
+        await viewModel.load()
+        var milestone = viewModel.newMilestone()
+        milestone.name = "Beta"
+        _ = await viewModel.save(milestone)
+
+        await viewModel.deleteMilestones(at: [0])
+
+        #expect(viewModel.milestones.isEmpty)
+        #expect(viewModel.allowsEditing(whileEditing: true))
+        #expect(!viewModel.allowsEditing(whileEditing: false))
+    }
+
+    @Test("Milestones can't be added while statistics failed to load, so no position is duplicated")
+    func addingNeedsLoadedMilestones() async throws {
+        let alpha = Milestone(projectID: project.id, name: "Alpha", position: 0)
+        try await milestones.save([alpha])
+        sessions.failsOnFetch = true
+        let viewModel = makeViewModel()
+        await viewModel.load()
+
+        var beta = viewModel.newMilestone()
+        beta.name = "Beta"
+
+        #expect(!viewModel.canEditMilestones)
+        #expect(await viewModel.save(beta) != nil)
+        #expect(milestones.milestones.values.map(\.id) == [alpha.id])
+
+        sessions.failsOnFetch = false
+        await viewModel.load()
+        beta = viewModel.newMilestone()
+        beta.name = "Beta"
+        #expect(await viewModel.save(beta) == nil)
+        #expect(viewModel.milestones.map(\.milestone.position) == [0, 1])
+    }
+
+    @Test("A failed milestone delete shows the error and keeps the stored list")
+    func failedDeleteShowsStoredList() async throws {
+        let viewModel = makeViewModel()
+        await viewModel.load()
+        for name in ["A", "B"] {
+            var milestone = viewModel.newMilestone()
+            milestone.name = name
+            _ = await viewModel.save(milestone)
+        }
+        milestones.failsOnSave = true
+
+        await viewModel.deleteMilestones(at: [0])
+
+        #expect(viewModel.isShowingError)
+        #expect(viewModel.canEditMilestones)
+        #expect(viewModel.milestones.map(\.milestone.name) == ["A", "B"])
+        #expect(viewModel.milestones.map(\.milestone.position) == [0, 1])
+    }
+
     @Test("A failed milestone save returns the error and changes nothing")
     func failedSave() async {
         let viewModel = makeViewModel()

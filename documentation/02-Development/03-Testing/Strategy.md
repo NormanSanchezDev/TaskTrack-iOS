@@ -32,18 +32,18 @@ vm -> ui: fewer, slower
 
 | Level | Target | Runs with | Dependencies | Count today |
 |-------|--------|-----------|--------------|-------------|
-| Use cases | `DomainTests` | `swift test --package-path Packages/TaskTrackKit` (macOS, no simulator) | `FakeTaskRepository`, `FakeProjectRepository`, Pomodoro fakes, `FakeClock` | 56 tests, 12 suites |
-| Repositories | `DataTests` | Same | In-memory `ModelContainer` | 11 tests, 3 suites |
-| iOS view models | `TaskTrackTests` | Plan `TaskTrack-Unit` | Fakes through `AppContainer(taskRepository:projectRepository:pomodoroRepository:)` | 17 tests, 4 suites |
-| watchOS view models | `TaskTrackWatch Watch AppTests` | Plan `TaskTrackWatch-Unit` | Same | 3 tests, 1 suite |
+| Use cases and services | `DomainTests` | `swift test --package-path Packages/TaskTrackKit` (macOS, no simulator) | `FakeTaskRepository`, `FakeProjectRepository`, `FakeMilestoneRepository`, Pomodoro fakes, `FakeClock` | 103 tests, 16 suites |
+| Repositories and store migration | `DataTests` | Same | In-memory `ModelContainer`; temporary on-disk store for reopening and migration suites | 30 tests, 6 suites |
+| iOS view models | `TaskTrackTests` | Plan `TaskTrack-Unit` | Fakes through `AppContainer(taskRepository:projectRepository:milestoneRepository:pomodoroRepository:)` | 42 tests, 6 suites |
+| watchOS view models | `TaskTrackWatch Watch AppTests` | Plan `TaskTrackWatch-Unit` | Fakes through `AppContainer(taskRepository:projectRepository:milestoneRepository:)` | 6 tests, 2 suites |
 | UI | `TaskTrackUITests` | Plan `TaskTrack-UI` | Simulator | Xcode template |
 
 ## What each level proves
 
 | Level | Proves | Does not prove |
 |-------|--------|----------------|
-| Use cases | Business rules: trimming, validation, Inbox rules, sorting | SwiftData queries |
-| Repositories | Predicates, upsert, cascade delete | UI state |
+| Use cases and services | Business rules: trimming, validation, Inbox rules, sorting, milestone positions and `completedAt`, focus attribution and progress in `ProjectStatisticsCalculator` | SwiftData queries |
+| Repositories | Predicates, upsert, cascade and nullify delete, atomic project and milestone writes with rollback, lightweight migration of a legacy store (`ProjectStoreMigrationTests`) | UI state |
 | View models | Screen state, error presentation, factory wiring | Layout |
 | UI | Navigation and real taps | Edge-case rules |
 

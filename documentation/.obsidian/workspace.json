@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "XX-Trash/US - Projects.md",
+                "file": "README.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "US - Projects"
+              "title": "README"
             }
           }
         ]
@@ -99,7 +99,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "XX-Trash/US - Projects.md",
+                "file": "README.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -206,11 +206,13 @@
   },
   "active": "db216d0067a9d137",
   "lastOpenFiles": [
+    "XX-Trash/US - Projects.md",
+    "02-Development/05-ADR/ADR-0008 Milestones as SwiftData relationship and computed project statistics.md",
+    "01-Business/01-UserStories/US-0006 Project management and milestones.md",
     "01-Business/04-ChangeRequest/CR-0002 Pomodoro background engine and Live Activity.md",
     "02-Development/05-ADR/ADR-0007 Local-first Live Activity and widget.md",
     "02-Development/05-ADR/ADR-0006 Pomodoro engine with persisted timestamps.md",
     "README.md",
-    "XX-Trash/US - Projects.md",
     "XX-Trash",
     "Sin título.md",
     "02-Development/01-Architecture/Concurrency.md",

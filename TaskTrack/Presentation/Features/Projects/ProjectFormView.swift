@@ -70,8 +70,11 @@ struct ProjectFormView: View {
 
             if viewModel.canAddMilestones {
                 ProjectFormMilestonesSection(
+                    draft: $viewModel.milestoneDraft,
                     milestones: viewModel.milestones,
-                    add: viewModel.addMilestone,
+                    errorMessage: viewModel.milestoneDraftError,
+                    canAdd: viewModel.canAddMilestoneDraft,
+                    add: viewModel.addMilestoneDraft,
                     remove: viewModel.removeMilestones
                 )
             }

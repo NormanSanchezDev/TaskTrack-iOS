@@ -100,6 +100,59 @@ struct ProjectFormViewModelTests {
         #expect(form.milestones.map(\.name) == ["Beta"])
     }
 
+    @Test("A typed milestone that wasn't added is saved with the new project")
+    func pendingDraftIsSaved() async {
+        let form = filledForm()
+        _ = form.addMilestone(name: "Alpha", details: "", dueDate: nil)
+        form.milestoneDraft.name = "Beta"
+
+        #expect(form.canSave)
+        #expect(await form.save())
+
+        let stored = projects.milestones.values.sorted { $0.position < $1.position }
+        #expect(stored.map(\.name) == ["Alpha", "Beta"])
+        #expect(stored.map(\.position) == [0, 1])
+        #expect(!form.milestoneDraft.hasText)
+    }
+
+    @Test("An invalid milestone draft blocks saving and shows its error")
+    func invalidDraftBlocksSave() async {
+        let form = filledForm()
+        form.milestoneDraft.details = "Notes without a name"
+
+        #expect(form.milestoneDraftError == DomainError.emptyName.localizedDescription)
+        #expect(!form.canSave)
+        #expect(await form.save() == false)
+        #expect(projects.projects.isEmpty)
+        #expect(form.milestoneDraft.details == "Notes without a name")
+    }
+
+    @Test("Editing a project saves its name, description, color and emoji and keeps its milestones")
+    func editingRegularProject() async throws {
+        let created = Date(timeIntervalSinceReferenceDate: 0)
+        let work = Project(name: "Work", details: "Office work", colorHex: ProjectColor.all[0], createdAt: created)
+        let alpha = Milestone(projectID: work.id, name: "Alpha")
+        try await projects.save(work, milestones: [alpha])
+        let form = factory.makeProjectFormViewModel(projectID: work.id)
+        await form.load()
+        #expect(form.details == "Office work")
+
+        form.name = "Office"
+        form.details = "Remote work"
+        form.colorHex = ProjectColor.all[1]
+        form.emoji = "🏠"
+        #expect(await form.save())
+
+        let saved = try #require(projects.projects[work.id])
+        #expect(saved.name == "Office")
+        #expect(saved.details == "Remote work")
+        #expect(saved.colorHex == ProjectColor.all[1])
+        #expect(saved.emoji == "🏠")
+        #expect(saved.createdAt == created)
+        #expect(projects.projects.count == 1)
+        #expect(projects.milestones.values.map(\.id) == [alpha.id])
+    }
+
     @Test("Editing keeps the creation date, default flag and milestones of the project")
     func editingKeepsUneditedFields() async throws {
         let created = Date(timeIntervalSinceReferenceDate: 0)
@@ -119,5 +172,26 @@ struct ProjectFormViewModelTests {
         #expect(saved.createdAt == created)
         #expect(saved.emoji == "📥")
         #expect(projects.milestones.values.map(\.name) == ["Zero"])
+    }
+
+    @Test("Editing a project's color keeps its description, milestones and creation date")
+    func editingKeepsDescription() async throws {
+        let created = Date(timeIntervalSinceReferenceDate: 0)
+        let work = Project(name: "Work", details: "Office work", createdAt: created)
+        let alpha = Milestone(projectID: work.id, name: "Alpha")
+        try await projects.save(work, milestones: [alpha])
+        let form = factory.makeProjectFormViewModel(projectID: work.id)
+        await form.load()
+
+        #expect(form.details == "Office work")
+        form.colorHex = ProjectColor.all[1]
+        #expect(await form.save())
+
+        let saved = try #require(projects.projects[work.id])
+        #expect(saved.details == "Office work")
+        #expect(saved.colorHex == ProjectColor.all[1])
+        #expect(saved.createdAt == created)
+        #expect(projects.milestones.values.map(\.id) == [alpha.id])
+        #expect(projects.projects.count == 1)
     }
 }

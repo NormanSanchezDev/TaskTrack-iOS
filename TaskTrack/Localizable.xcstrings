@@ -85,6 +85,9 @@
     "Dismiss" : {
 
     },
+    "Done" : {
+
+    },
     "Due date" : {
 
     },
@@ -412,6 +415,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Milestones %1$lld/%2$lld"
+          }
+        }
+      }
+    },
+    "project_detail_milestones_unavailable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Milestones couldn't be loaded. Pull to refresh and try again."
           }
         }
       }

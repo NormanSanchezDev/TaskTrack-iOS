@@ -19,6 +19,7 @@ final class ProjectFormViewModel {
     var colorHex = ProjectColor.all[0]
     var emoji = ProjectEmoji.defaultValue
     var isShowingError = false
+    var milestoneDraft = MilestoneDraft()
     private(set) var milestones: [Milestone] = []
     private(set) var isSaving = false
     private(set) var errorMessage = ""
@@ -47,10 +48,20 @@ final class ProjectFormViewModel {
         return ProjectValidation.descriptionError(details, isRequired: isDescriptionRequired)?.localizedDescription
     }
 
+    var milestoneDraftError: String? {
+        guard canAddMilestones else { return nil }
+        return milestoneDraft.error?.localizedDescription
+    }
+
+    var canAddMilestoneDraft: Bool {
+        !ProjectValidation.trimmed(milestoneDraft.name).isEmpty && milestoneDraftError == nil
+    }
+
     var canSave: Bool {
         !isSaving
             && ProjectValidation.nameError(name) == nil
             && ProjectValidation.descriptionError(details, isRequired: isDescriptionRequired) == nil
+            && milestoneDraftError == nil
     }
 
     private let projectID: UUID?
@@ -105,6 +116,14 @@ final class ProjectFormViewModel {
         }
     }
 
+    func addMilestoneDraft() {
+        let draft = milestoneDraft
+        guard addMilestone(name: draft.name, details: draft.details, dueDate: draft.hasDueDate ? draft.dueDate : nil) == nil else {
+            return
+        }
+        milestoneDraft = MilestoneDraft()
+    }
+
     func removeMilestones(at offsets: IndexSet) {
         milestones = milestones.enumerated()
             .filter { !offsets.contains($0.offset) }
@@ -112,6 +131,8 @@ final class ProjectFormViewModel {
     }
 
     /// Saves the project, or shows an error and keeps every field if it can't be saved.
+    ///
+    /// When creating, a typed milestone draft is added first so it isn't lost; an invalid draft blocks saving.
     ///
     /// - Returns: `true` when the project was saved, so the view can close the form.
     func save() async -> Bool {
@@ -124,6 +145,7 @@ final class ProjectFormViewModel {
             } else if isEditing {
                 throw DomainError.projectNotFound
             } else {
+                try commitMilestoneDraft()
                 try await saveProject(edited(newProject()), milestones: milestones)
             }
             return true
@@ -131,6 +153,14 @@ final class ProjectFormViewModel {
             present(error)
             return false
         }
+    }
+
+    private func commitMilestoneDraft() throws {
+        guard milestoneDraft.hasText else { return }
+        if let error = milestoneDraft.error {
+            throw error
+        }
+        addMilestoneDraft()
     }
 
     private func newProject() -> Project {

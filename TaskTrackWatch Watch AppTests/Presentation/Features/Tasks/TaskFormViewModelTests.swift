@@ -16,12 +16,13 @@ import TestSupport
 struct TaskFormViewModelTests {
     private let projects = FakeProjectRepository()
     private let tasks = FakeTaskRepository()
+    private let milestones = FakeMilestoneRepository()
 
     private var factory: ViewModelFactory {
         ViewModelFactory(container: AppContainer(
             taskRepository: tasks,
             projectRepository: projects,
-            milestoneRepository: FakeMilestoneRepository()
+            milestoneRepository: milestones
         ))
     }
 
@@ -63,5 +64,26 @@ struct TaskFormViewModelTests {
         #expect(form.title == "Review")
         #expect(form.status == .review)
         #expect(form.projectID == work.id)
+    }
+
+    @Test("Editing keeps the assigned milestone and the creation date")
+    func editingKeepsMilestone() async throws {
+        let work = Project(name: "Work", details: "Office work")
+        try await projects.save(work)
+        let beta = Milestone(projectID: work.id, name: "Beta")
+        try await milestones.save([beta])
+        let created = Date(timeIntervalSinceReferenceDate: 0)
+        let task = TaskItem(title: "Review", projectID: work.id, createdAt: created, milestoneID: beta.id)
+        try await tasks.save(task)
+        let form = factory.makeTaskFormViewModel(taskID: task.id, projectID: nil)
+        await form.load()
+        form.title = "Reviewed"
+
+        #expect(await form.save())
+
+        let saved = try #require(tasks.tasks[task.id])
+        #expect(saved.title == "Reviewed")
+        #expect(saved.milestoneID == beta.id)
+        #expect(saved.createdAt == created)
     }
 }
