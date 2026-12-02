@@ -1,0 +1,43 @@
+.D2__Loading {
+  font-style: italic;
+}
+
+.Preview__Error--Title {
+  color: #be0b41 !important;
+}
+
+.Preview__Error {
+  display: flex;
+  flex-direction: column;
+  white-space: pre;
+  white-space: pre-wrap;
+}
+
+.D2__Actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--size-4-1, 4px);
+  margin-top: var(--size-4-1, 4px);
+}
+
+.D2__Actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.D2__Actions .svg-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.block-language-d2 {
+  position: relative;
+}
+
+@media print {
+  .D2__Actions {
+    display: none;
+  }
+}

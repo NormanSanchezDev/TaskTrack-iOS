@@ -1,0 +1,100 @@
+{
+  "collapse-filter": false,
+  "search": "-path:99-Templates",
+  "showTags": true,
+  "showAttachments": false,
+  "hideUnresolved": false,
+  "showOrphans": true,
+  "collapse-color-groups": false,
+  "colorGroups": [
+    {
+      "query": "tag:#type/adr",
+      "color": {
+        "a": 1,
+        "rgb": 14721072
+      }
+    },
+    {
+      "query": "tag:#type/user-story",
+      "color": {
+        "a": 1,
+        "rgb": 3908956
+      }
+    },
+    {
+      "query": "tag:#type/bug",
+      "color": {
+        "a": 1,
+        "rgb": 15026253
+      }
+    },
+    {
+      "query": "tag:#type/change-request",
+      "color": {
+        "a": 1,
+        "rgb": 15764480
+      }
+    },
+    {
+      "query": "tag:#layer/domain",
+      "color": {
+        "a": 1,
+        "rgb": 6000111
+      }
+    },
+    {
+      "query": "tag:#layer/data",
+      "color": {
+        "a": 1,
+        "rgb": 9333999
+      }
+    },
+    {
+      "query": "tag:#layer/presentation",
+      "color": {
+        "a": 1,
+        "rgb": 3126727
+      }
+    },
+    {
+      "query": "tag:#type/feature",
+      "color": {
+        "a": 1,
+        "rgb": 1357990
+      }
+    },
+    {
+      "query": "tag:#type/testing",
+      "color": {
+        "a": 1,
+        "rgb": 10724259
+      }
+    },
+    {
+      "query": "tag:#type/design-system",
+      "color": {
+        "a": 1,
+        "rgb": 4210752
+      }
+    },
+    {
+      "query": "tag:#type/moc",
+      "color": {
+        "a": 1,
+        "rgb": 1118481
+      }
+    }
+  ],
+  "collapse-display": false,
+  "showArrow": true,
+  "textFadeMultiplier": 2.8,
+  "nodeSizeMultiplier": 1.46985078001357,
+  "lineSizeMultiplier": 1.47317431607506,
+  "collapse-forces": false,
+  "centerStrength": 0.303866154193986,
+  "repelStrength": 9.50507001448576,
+  "linkStrength": 1,
+  "linkDistance": 250,
+  "scale": 0.1492239424043823,
+  "close": true
+}
