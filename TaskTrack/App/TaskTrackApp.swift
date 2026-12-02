@@ -6,10 +6,16 @@
 //
 
 import SwiftUI
+import UserNotifications
 
 @main
 struct TaskTrackApp: App {
     private let container = Result { try AppContainer.live() }
+    private let notificationPresenter = PomodoroNotificationPresenter()
+
+    init() {
+        UNUserNotificationCenter.current().delegate = notificationPresenter
+    }
 
     var body: some Scene {
         WindowGroup {

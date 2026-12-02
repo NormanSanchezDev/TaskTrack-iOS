@@ -5,6 +5,7 @@
 //  Created by Norman Sánchez on 01/12/26.
 //
 
+import Domain
 import Foundation
 import Testing
 import TestSupport
@@ -13,84 +14,165 @@ import TestSupport
 @MainActor
 @Suite("Pomodoro view model", .tags(.presentation, .viewModel, .pomodoro))
 struct PomodoroViewModelTests {
-    private let clock = FakeClock()
-
-    private func makeViewModel() -> PomodoroViewModel {
-        let clock = clock
-        return PomodoroViewModel(now: { clock.date })
+    private func makeViewModel(for fixture: PomodoroFixture) -> PomodoroViewModel {
+        let container = AppContainer(
+            taskRepository: fixture.taskRepository,
+            projectRepository: fixture.projectRepository,
+            pomodoroRepository: fixture.repository,
+            notifications: fixture.notifications,
+            liveActivity: fixture.liveActivity,
+            widget: fixture.widget,
+            now: fixture.clock.now
+        )
+        return ViewModelFactory(container: container).makePomodoroViewModel()
     }
 
-    @Test("Starts in focus with the full duration")
-    func startsInFocusWithFullDuration() {
-        let viewModel = makeViewModel()
+    private func makeStartedViewModel(for fixture: PomodoroFixture) async -> PomodoroViewModel {
+        let viewModel = makeViewModel(for: fixture)
+        await viewModel.loadTasks()
+        viewModel.selectedTaskID = fixture.task.id
+        await viewModel.start()
+        return viewModel
+    }
+
+    @Test("Starting without a selected task keeps the timer idle")
+    func startRequiresTask() async {
+        let fixture = PomodoroFixture()
+        let viewModel = makeViewModel(for: fixture)
+        await viewModel.loadTasks()
+
+        await viewModel.start()
+
+        #expect(viewModel.isIdle)
+        #expect(!viewModel.canStart)
+        #expect(fixture.repository.sessions.isEmpty)
+    }
+
+    @Test("Loading lists open tasks grouped by project")
+    func loadGroupsOpenTasksByProject() async throws {
+        let fixture = PomodoroFixture()
+        try await fixture.taskRepository.save(TaskItem(title: "Shipped", status: .done, projectID: fixture.project.id))
+        let viewModel = makeViewModel(for: fixture)
+
+        await viewModel.loadTasks()
+
+        let section = try #require(viewModel.taskSections.first)
+        #expect(viewModel.taskSections.count == 1)
+        #expect(section.project == fixture.project)
+        #expect(section.tasks == [fixture.task])
+    }
+
+    @Test("Starting runs focus session 1 of 4 with 25 minutes left")
+    func startRunsFirstFocus() async {
+        let fixture = PomodoroFixture()
+
+        let viewModel = await makeStartedViewModel(for: fixture)
+
+        #expect(viewModel.isRunning)
         #expect(viewModel.phase == .focus)
-        #expect(viewModel.remaining == PomodoroPhase.focus.duration)
+        #expect(viewModel.focusSessionNumber == 1)
+        #expect(viewModel.focusSessionCount == 4)
+        #expect(viewModel.remainingText == "25:00")
         #expect(viewModel.progress == 0)
-        #expect(!viewModel.isRunning)
+        #expect(viewModel.taskTitle == fixture.task.title)
+        #expect(viewModel.projectTitle == fixture.project.name)
     }
 
-    @Test("Remaining time follows the clock")
-    func remainingFollowsTheClock() {
-        let viewModel = makeViewModel()
-        viewModel.start()
-        clock.advance(by: 60)
-        viewModel.tick()
-        #expect(viewModel.remaining == PomodoroPhase.focus.duration - 60)
-    }
+    @Test("Reaching the end of focus moves to a short break")
+    func endOfFocusStartsShortBreak() async {
+        let fixture = PomodoroFixture()
+        let viewModel = await makeStartedViewModel(for: fixture)
 
-    @Test("Pausing freezes the remaining time")
-    func pauseFreezesRemainingTime() {
-        let viewModel = makeViewModel()
-        viewModel.start()
-        clock.advance(by: 30)
-        viewModel.pause()
-        clock.advance(by: 300)
-        viewModel.tick()
-        #expect(!viewModel.isRunning)
-        #expect(viewModel.remaining == PomodoroPhase.focus.duration - 30)
-    }
+        fixture.clock.advance(by: PomodoroPhase.focus.duration)
+        await viewModel.tick()
 
-    @Test("Finishing a focus session starts a short break")
-    func finishingFocusStartsShortBreak() {
-        let viewModel = makeViewModel()
-        viewModel.start()
-        clock.advance(by: PomodoroPhase.focus.duration)
-        viewModel.tick()
+        #expect(viewModel.isRunning)
         #expect(viewModel.phase == .shortBreak)
-        #expect(viewModel.completedFocusSessions == 1)
-        #expect(!viewModel.isRunning)
+        #expect(viewModel.focusSessionNumber == 1)
+        #expect(viewModel.remaining == PomodoroPhase.shortBreak.duration)
+        #expect(fixture.repository.sessions.first?.status == .completed)
     }
 
-    @Test("The fourth focus session starts a long break")
-    func fourthFocusSessionStartsLongBreak() {
-        let viewModel = makeViewModel()
-        for _ in 0..<3 {
-            viewModel.skip()
-            viewModel.skip()
-        }
-        viewModel.skip()
-        #expect(viewModel.completedFocusSessions == 4)
-        #expect(viewModel.phase == .longBreak)
-        #expect(viewModel.sessionInCycle == 0)
+    @Test("Pausing freezes the remaining time and resuming continues from it")
+    func pauseAndResume() async {
+        let fixture = PomodoroFixture()
+        let viewModel = await makeStartedViewModel(for: fixture)
+        fixture.clock.advance(by: 12 * 60)
+
+        await viewModel.pause()
+        fixture.clock.advance(by: 10 * 60)
+        await viewModel.tick()
+
+        #expect(viewModel.isPaused)
+        #expect(viewModel.remainingText == "13:00")
+
+        await viewModel.resume()
+        fixture.clock.advance(by: 60)
+        await viewModel.tick()
+
+        #expect(viewModel.isRunning)
+        #expect(viewModel.remainingText == "12:00")
     }
 
-    @Test("Reset restores the phase duration")
-    func resetRestoresPhaseDuration() {
-        let viewModel = makeViewModel()
-        viewModel.start()
-        clock.advance(by: 90)
-        viewModel.tick()
-        viewModel.reset()
-        #expect(viewModel.remaining == PomodoroPhase.focus.duration)
-        #expect(!viewModel.isRunning)
+    @Test("Confirming stop saves the focus as interrupted and returns to idle")
+    func confirmStopInterruptsFocus() async throws {
+        let fixture = PomodoroFixture()
+        let viewModel = await makeStartedViewModel(for: fixture)
+        fixture.clock.advance(by: 5 * 60)
+
+        viewModel.requestStop()
+        #expect(viewModel.isConfirmingStop)
+        await viewModel.confirmStop()
+
+        let session = try #require(fixture.repository.sessions.first)
+        #expect(viewModel.isIdle)
+        #expect(!viewModel.isConfirmingStop)
+        #expect(session.status == .interrupted)
+        #expect(session.accumulatedFocusDuration == 5 * 60)
+        #expect(fixture.notifications.pending.isEmpty)
     }
-}
 
-/// Manually advanced clock so timer tests don't wait in real time.
-private final class FakeClock {
-    private(set) var date = Date(timeIntervalSinceReferenceDate: 0)
+    @Test("Denied notifications show the notice only once and the timer still runs")
+    func deniedNotificationsShowNoticeOnce() async {
+        let fixture = PomodoroFixture(notificationsAuthorized: false)
+        let viewModel = await makeStartedViewModel(for: fixture)
 
-    func advance(by interval: TimeInterval) {
-        date = date.addingTimeInterval(interval)
+        #expect(viewModel.isRunning)
+        #expect(viewModel.isShowingNotificationsDeniedNotice)
+
+        viewModel.dismissNotificationsDeniedNotice()
+        await viewModel.confirmStop()
+        viewModel.selectedTaskID = fixture.task.id
+        await viewModel.start()
+
+        #expect(viewModel.isRunning)
+        #expect(!viewModel.isShowingNotificationsDeniedNotice)
+    }
+
+    @Test("A failing Live Activity doesn't block the timer")
+    func failingLiveActivityDoesNotBlock() async {
+        let fixture = PomodoroFixture(liveActivityMode: .failing)
+
+        let viewModel = await makeStartedViewModel(for: fixture)
+
+        #expect(viewModel.isRunning)
+        #expect(!viewModel.isShowingError)
+        #expect(fixture.repository.sessions.count == 1)
+    }
+
+    @Test("Reconciling on launch restores the stored cycle")
+    func reconcileRestoresStoredCycle() async throws {
+        let fixture = PomodoroFixture()
+        _ = try await fixture.makeStart()(task: fixture.task)
+        fixture.clock.advance(by: 10 * 60)
+        let viewModel = makeViewModel(for: fixture)
+
+        await viewModel.reconcile()
+        await viewModel.loadTasks()
+
+        #expect(viewModel.isRunning)
+        #expect(viewModel.phase == .focus)
+        #expect(viewModel.remainingText == "15:00")
+        #expect(viewModel.taskTitle == fixture.task.title)
     }
 }

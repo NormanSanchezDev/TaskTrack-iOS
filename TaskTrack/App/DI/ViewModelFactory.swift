@@ -30,7 +30,16 @@ struct ViewModelFactory {
     }
 
     func makePomodoroViewModel() -> PomodoroViewModel {
-        PomodoroViewModel()
+        PomodoroViewModel(
+            startPomodoro: container.startPomodoro,
+            pausePomodoro: container.pausePomodoro,
+            resumePomodoro: container.resumePomodoro,
+            stopPomodoro: container.stopPomodoro,
+            reconcilePomodoro: container.reconcilePomodoro,
+            fetchTasks: container.fetchTasks,
+            fetchProjects: container.fetchProjects,
+            now: container.now
+        )
     }
 
     func makeTaskListViewModel() -> TaskListViewModel {

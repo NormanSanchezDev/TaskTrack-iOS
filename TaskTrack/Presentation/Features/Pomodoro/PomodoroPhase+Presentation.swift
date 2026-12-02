@@ -1,28 +1,15 @@
 //
-//  PomodoroPhase.swift
+//  PomodoroPhase+Presentation.swift
 //  TaskTrack
 //
 //  Created by Norman Sánchez on 01/12/26.
 //
 
-import Foundation
+import Domain
+import SwiftUI
 
-enum PomodoroPhase: Equatable {
-    case focus
-    case shortBreak
-    case longBreak
-
-    static let sessionsBeforeLongBreak = 4
-
-    var duration: TimeInterval {
-        switch self {
-        case .focus: 25 * 60
-        case .shortBreak: 5 * 60
-        case .longBreak: 15 * 60
-        }
-    }
-
-    var title: String {
+extension PomodoroPhase {
+    var title: LocalizedStringKey {
         switch self {
         case .focus: "Focus"
         case .shortBreak: "Short break"

@@ -5,102 +5,208 @@
 //  Created by Norman Sánchez on 01/12/26.
 //
 
+import Domain
 import Foundation
 
-/// Pomodoro timer state.
-/// Remaining time is measured against an end date, so it stays right
-/// even when the app is suspended between ticks.
+/// Presents the state returned by the Pomodoro use cases, which is the only source of truth.
+/// The one-second tick only refreshes the displayed time and closes a boundary once it is reached.
 @Observable
 final class PomodoroViewModel {
-    private(set) var phase: PomodoroPhase = .focus
-    private(set) var remaining: TimeInterval = PomodoroPhase.focus.duration
-    private(set) var isRunning = false
-    private(set) var completedFocusSessions = 0
+    private(set) var state: PomodoroState = .idle
+    private(set) var taskSections: [PomodoroTaskSection] = []
+    private(set) var isBusy = false
+    private(set) var isShowingNotificationsDeniedNotice = false
+    private(set) var errorMessage = ""
+    var selectedTaskID: UUID?
+    var isConfirmingStop = false
+    var isShowingError = false
 
-    /// Elapsed fraction of the current phase, from `0` to `1`.
-    var progress: Double {
-        1 - remaining / phase.duration
-    }
+    private var tasksByID: [UUID: TaskItem] = [:]
+    private var projectsByID: [UUID: Project] = [:]
+    private var displayDate: Date
+    private var hasShownNotificationsDeniedNotice = false
 
-    var sessionInCycle: Int {
-        completedFocusSessions % PomodoroPhase.sessionsBeforeLongBreak
-    }
-
+    private let startPomodoro: any StartPomodoroUseCase
+    private let pausePomodoro: any PausePomodoroUseCase
+    private let resumePomodoro: any ResumePomodoroUseCase
+    private let stopPomodoro: any StopPomodoroUseCase
+    private let reconcilePomodoro: any ReconcilePomodoroUseCase
+    private let fetchTasks: any FetchTasksUseCase
+    private let fetchProjects: any FetchProjectsUseCase
     private let now: () -> Date
-    private var endDate: Date?
-    private var ticker: Task<Void, Never>?
 
-    /// - Parameter now: The clock used to measure time. Tests pass a fake clock.
-    init(now: @escaping () -> Date = Date.init) {
+    init(
+        startPomodoro: any StartPomodoroUseCase,
+        pausePomodoro: any PausePomodoroUseCase,
+        resumePomodoro: any ResumePomodoroUseCase,
+        stopPomodoro: any StopPomodoroUseCase,
+        reconcilePomodoro: any ReconcilePomodoroUseCase,
+        fetchTasks: any FetchTasksUseCase,
+        fetchProjects: any FetchProjectsUseCase,
+        now: @escaping () -> Date = Date.init
+    ) {
+        self.startPomodoro = startPomodoro
+        self.pausePomodoro = pausePomodoro
+        self.resumePomodoro = resumePomodoro
+        self.stopPomodoro = stopPomodoro
+        self.reconcilePomodoro = reconcilePomodoro
+        self.fetchTasks = fetchTasks
+        self.fetchProjects = fetchProjects
         self.now = now
+        displayDate = now()
     }
 
-    /// Starts or resumes the countdown of the current phase.
-    func start() {
-        guard !isRunning else { return }
-        endDate = now().addingTimeInterval(remaining)
-        isRunning = true
-        startTicking()
+    var phase: PomodoroPhase { state.phase }
+
+    var focusSessionNumber: Int { state.focusSessionNumber }
+
+    var focusSessionCount: Int { PomodoroCycle.focusSessionCount }
+
+    var remaining: TimeInterval { state.remaining(at: displayDate) }
+
+    var remainingText: String {
+        remainingDuration.formatted(.time(pattern: .minuteSecond))
     }
 
-    /// Stops the countdown and keeps the remaining time.
-    func pause() {
-        guard isRunning else { return }
-        tick()
-        stopTicking()
+    var remainingAccessibilityText: String {
+        remainingDuration.formatted(.units(allowed: [.minutes, .seconds], width: .wide))
     }
 
-    /// Stops the countdown and restores the full duration of the current phase.
-    func reset() {
-        stopTicking()
-        remaining = phase.duration
+    /// Elapsed fraction of the current segment, from `0` to `1`.
+    var progress: Double { state.progress(at: displayDate) }
+
+    var isIdle: Bool { state.session == nil }
+
+    var isRunning: Bool { state.isRunning }
+
+    var isPaused: Bool { state.isPaused }
+
+    var hasSelectableTasks: Bool { !taskSections.isEmpty }
+
+    var canStart: Bool { isIdle && !isBusy && selectedTask != nil }
+
+    /// `nil` when the cycle's task was deleted or tasks haven't loaded yet.
+    var taskTitle: String? {
+        state.session.flatMap { tasksByID[$0.taskID]?.title }
     }
 
-    /// Ends the current phase now and moves to the next one.
-    ///
-    /// If the timer was running, the next phase starts right away.
-    func skip() {
-        let wasRunning = isRunning
-        stopTicking()
-        advance()
-        if wasRunning { start() }
+    var projectTitle: String? {
+        state.session.flatMap { projectsByID[$0.projectID]?.name }
     }
 
-    /// Recomputes the remaining time and moves to the next phase when it reaches zero.
-    func tick() {
-        guard isRunning, let endDate else { return }
-        remaining = max(0, endDate.timeIntervalSince(now()))
-        if remaining == 0 {
-            stopTicking()
-            advance()
-        }
+    private var selectedTask: TaskItem? {
+        selectedTaskID.flatMap { tasksByID[$0] }
     }
 
-    private func advance() {
-        if phase == .focus {
-            completedFocusSessions += 1
-            phase = sessionInCycle == 0 ? .longBreak : .shortBreak
-        } else {
-            phase = .focus
-        }
-        remaining = phase.duration
+    private var remainingDuration: Duration {
+        .seconds(Int(remaining.rounded(.up)))
     }
 
-    private func startTicking() {
-        ticker?.cancel()
-        ticker = Task { [weak self] in
-            while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(1))
-                guard let self, !Task.isCancelled else { return }
-                self.tick()
+    /// Loads the tasks that can be focused on, grouped by project, and the titles of the active cycle.
+    func loadTasks() async {
+        do {
+            let tasks = try await fetchTasks()
+            let projects = try await fetchProjects()
+            tasksByID = Dictionary(uniqueKeysWithValues: tasks.map { ($0.id, $0) })
+            projectsByID = Dictionary(uniqueKeysWithValues: projects.map { ($0.id, $0) })
+            taskSections = Self.sections(of: tasks.filter { $0.status != .done }, in: projects)
+            if let selectedTaskID, !taskSections.contains(where: { $0.tasks.contains { $0.id == selectedTaskID } }) {
+                self.selectedTaskID = nil
             }
+        } catch {
+            present(error)
         }
     }
 
-    private func stopTicking() {
-        ticker?.cancel()
-        ticker = nil
-        endDate = nil
-        isRunning = false
+    /// Restores the stored cycle after launch or when the app returns to the foreground.
+    func reconcile() async {
+        await reconcile(observing: false)
+    }
+
+    /// Refreshes the displayed time every second until the calling task is cancelled.
+    func trackTime() async {
+        while !Task.isCancelled {
+            do {
+                try await Task.sleep(for: .seconds(1))
+            } catch {
+                return
+            }
+            await tick()
+        }
+    }
+
+    func tick() async {
+        guard state.isRunning, !isBusy else { return }
+        displayDate = now()
+        if remaining == 0 {
+            await reconcile(observing: true)
+        }
+    }
+
+    func start() async {
+        guard canStart, let selectedTask else { return }
+        await perform {
+            let result = try await startPomodoro(task: selectedTask)
+            if !result.notificationsAuthorized {
+                showNotificationsDeniedNoticeOnce()
+            }
+            return result.state
+        }
+    }
+
+    func pause() async {
+        await perform { try await pausePomodoro() }
+    }
+
+    func resume() async {
+        await perform { try await resumePomodoro() }
+    }
+
+    func requestStop() {
+        guard !isIdle else { return }
+        isConfirmingStop = true
+    }
+
+    func confirmStop() async {
+        isConfirmingStop = false
+        await perform { try await stopPomodoro() }
+    }
+
+    func dismissNotificationsDeniedNotice() {
+        isShowingNotificationsDeniedNotice = false
+    }
+
+    private func reconcile(observing: Bool) async {
+        await perform { try await reconcilePomodoro(observing: observing) }
+    }
+
+    private func perform(_ operation: () async throws -> PomodoroState) async {
+        isBusy = true
+        defer { isBusy = false }
+        do {
+            state = try await operation()
+        } catch {
+            present(error)
+        }
+        displayDate = now()
+    }
+
+    private func showNotificationsDeniedNoticeOnce() {
+        guard !hasShownNotificationsDeniedNotice else { return }
+        hasShownNotificationsDeniedNotice = true
+        isShowingNotificationsDeniedNotice = true
+    }
+
+    private func present(_ error: Error) {
+        errorMessage = error.localizedDescription
+        isShowingError = true
+    }
+
+    private static func sections(of tasks: [TaskItem], in projects: [Project]) -> [PomodoroTaskSection] {
+        let tasksByProject = Dictionary(grouping: tasks, by: \.projectID)
+        return projects.compactMap { project in
+            guard let tasks = tasksByProject[project.id] else { return nil }
+            return PomodoroTaskSection(project: project, tasks: tasks)
+        }
     }
 }

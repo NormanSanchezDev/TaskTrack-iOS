@@ -16,6 +16,11 @@ import SwiftData
 final class AppContainer {
     private let taskRepository: any TaskRepository
     private let projectRepository: any ProjectRepository
+    private let pomodoroRepository: any PomodoroRepository
+    private let pomodoroNotifications: any PomodoroNotificationScheduling
+    private let pomodoroLiveActivity: any PomodoroLiveActivityControlling
+    private let pomodoroWidget: any PomodoroWidgetPublishing
+    let now: () -> Date
     /// Kept alive here because `mainContext` stops working once its container is released.
     private let modelContainer: ModelContainer?
 
@@ -39,22 +44,97 @@ final class AppContainer {
         DefaultDeleteProjectUseCase(repository: projectRepository)
     private(set) lazy var ensureDefaultProject: any EnsureDefaultProjectUseCase =
         DefaultEnsureDefaultProjectUseCase(repository: projectRepository)
+    private(set) lazy var startPomodoro: any StartPomodoroUseCase = DefaultStartPomodoroUseCase(
+        repository: pomodoroRepository,
+        notifications: pomodoroNotifications,
+        liveActivity: pomodoroLiveActivity,
+        widget: pomodoroWidget,
+        taskRepository: taskRepository,
+        projectRepository: projectRepository,
+        now: now
+    )
+    private(set) lazy var pausePomodoro: any PausePomodoroUseCase = DefaultPausePomodoroUseCase(
+        repository: pomodoroRepository,
+        notifications: pomodoroNotifications,
+        liveActivity: pomodoroLiveActivity,
+        widget: pomodoroWidget,
+        taskRepository: taskRepository,
+        projectRepository: projectRepository,
+        now: now
+    )
+    private(set) lazy var resumePomodoro: any ResumePomodoroUseCase = DefaultResumePomodoroUseCase(
+        repository: pomodoroRepository,
+        notifications: pomodoroNotifications,
+        liveActivity: pomodoroLiveActivity,
+        widget: pomodoroWidget,
+        taskRepository: taskRepository,
+        projectRepository: projectRepository,
+        now: now
+    )
+    private(set) lazy var stopPomodoro: any StopPomodoroUseCase = DefaultStopPomodoroUseCase(
+        repository: pomodoroRepository,
+        notifications: pomodoroNotifications,
+        liveActivity: pomodoroLiveActivity,
+        widget: pomodoroWidget,
+        taskRepository: taskRepository,
+        projectRepository: projectRepository,
+        now: now
+    )
+    private(set) lazy var reconcilePomodoro: any ReconcilePomodoroUseCase = DefaultReconcilePomodoroUseCase(
+        repository: pomodoroRepository,
+        notifications: pomodoroNotifications,
+        liveActivity: pomodoroLiveActivity,
+        widget: pomodoroWidget,
+        taskRepository: taskRepository,
+        projectRepository: projectRepository,
+        now: now
+    )
+    private(set) lazy var fetchFocusStatistics: any FetchFocusStatisticsUseCase =
+        DefaultFetchFocusStatisticsUseCase(repository: pomodoroRepository)
 
-    init(taskRepository: any TaskRepository, projectRepository: any ProjectRepository) {
+    init(
+        taskRepository: any TaskRepository,
+        projectRepository: any ProjectRepository,
+        pomodoroRepository: any PomodoroRepository,
+        notifications: any PomodoroNotificationScheduling = NoOpPomodoroNotificationScheduler(),
+        liveActivity: any PomodoroLiveActivityControlling = NoOpPomodoroLiveActivityController(),
+        widget: any PomodoroWidgetPublishing = NoOpPomodoroWidgetPublisher(),
+        now: @escaping () -> Date = Date.init
+    ) {
         self.taskRepository = taskRepository
         self.projectRepository = projectRepository
+        self.pomodoroRepository = pomodoroRepository
+        pomodoroNotifications = notifications
+        pomodoroLiveActivity = liveActivity
+        pomodoroWidget = widget
+        self.now = now
         modelContainer = nil
     }
 
-    init(modelContainer: ModelContainer) {
+    init(
+        modelContainer: ModelContainer,
+        notifications: any PomodoroNotificationScheduling = NoOpPomodoroNotificationScheduler(),
+        liveActivity: any PomodoroLiveActivityControlling = NoOpPomodoroLiveActivityController(),
+        widget: any PomodoroWidgetPublishing = NoOpPomodoroWidgetPublisher()
+    ) {
         taskRepository = SwiftDataTaskRepository(context: modelContainer.mainContext)
         projectRepository = SwiftDataProjectRepository(context: modelContainer.mainContext)
+        pomodoroRepository = SwiftDataPomodoroRepository(context: modelContainer.mainContext)
+        pomodoroNotifications = notifications
+        pomodoroLiveActivity = liveActivity
+        pomodoroWidget = widget
+        now = Date.init
         self.modelContainer = modelContainer
     }
 
     /// - Throws: The SwiftData error when the on-disk store can't be opened.
     static func live() throws -> AppContainer {
-        AppContainer(modelContainer: try PersistenceController.makeContainer())
+        AppContainer(
+            modelContainer: try PersistenceController.makeContainer(),
+            notifications: UserNotificationsPomodoroScheduler(),
+            liveActivity: ActivityKitPomodoroLiveActivityController(),
+            widget: AppGroupPomodoroWidgetPublisher()
+        )
     }
 
     /// An empty in-memory store, for tests.

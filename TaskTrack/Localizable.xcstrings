@@ -1,9 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "" : {
-
-    },
     "%@ %@" : {
       "localizations" : {
         "en" : {
@@ -13,9 +10,6 @@
           }
         }
       }
-    },
-    "%lld Notes" : {
-
     },
     "%lld of %lld" : {
       "localizations" : {
@@ -36,16 +30,22 @@
     "Assign to" : {
 
     },
+    "Break Completed" : {
+
+    },
+    "Choose a task" : {
+
+    },
     "Color" : {
 
     },
     "Coming Soon" : {
 
     },
-    "Completed sessions" : {
+    "Couldn't save" : {
 
     },
-    "Couldn't save" : {
+    "Create a task to start a Pomodoro." : {
 
     },
     "Delete" : {
@@ -58,6 +58,9 @@
 
     },
     "Diseño" : {
+
+    },
+    "Dismiss" : {
 
     },
     "Due date" : {
@@ -73,6 +76,37 @@
 
     },
     "Emoji" : {
+
+    },
+    "Focus" : {
+
+    },
+    "Focus %lld/%lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Focus %1$lld/%2$lld"
+          }
+        }
+      }
+    },
+    "Focus session" : {
+
+    },
+    "Focus Session Completed" : {
+
+    },
+    "Four Focus Sessions Completed" : {
+
+    },
+    "Great job! You completed a full Pomodoro cycle with 100 minutes of focused work." : {
+
+    },
+    "Great work! You completed 25 minutes of focused work." : {
+
+    },
+    "Great work! You completed all four focus sessions of this cycle." : {
 
     },
     "home_body_card" : {
@@ -188,25 +222,52 @@
     "Its %lld tasks will be deleted too." : {
 
     },
+    "Long break" : {
+
+    },
+    "Long Break Completed" : {
+
+    },
+    "Long Break Started" : {
+
+    },
     "New project" : {
 
     },
     "New task" : {
 
     },
+    "Next Focus Started" : {
+
+    },
+    "No active Pomodoro" : {
+
+    },
     "No tasks" : {
+
+    },
+    "No tasks to focus on" : {
 
     },
     "No tasks yet" : {
 
     },
-    "Notes" : {
+    "Notifications are off. The timer keeps running, but you won't be alerted when a session ends." : {
 
     },
     "Pause" : {
 
     },
+    "Paused" : {
+
+    },
+    "Phase finished — open TaskTrack" : {
+
+    },
     "Pomodoro" : {
+
+    },
+    "Pomodoro Cycle Completed" : {
 
     },
     "Probar el selector de fecha" : {
@@ -221,7 +282,7 @@
     "Projects" : {
 
     },
-    "Reset" : {
+    "Resume" : {
 
     },
     "Revisar componentes del Design System" : {
@@ -230,16 +291,13 @@
     "Save" : {
 
     },
-    "Select a Note" : {
+    "See your current Pomodoro at a glance." : {
 
     },
     "Settings" : {
 
     },
-    "Share Note" : {
-
-    },
-    "Skip" : {
+    "Short break" : {
 
     },
     "Something went wrong" : {
@@ -248,13 +306,25 @@
     "Start" : {
 
     },
+    "Start a focus session in TaskTrack." : {
+
+    },
     "Status" : {
+
+    },
+    "Stop" : {
+
+    },
+    "Stop this Pomodoro?" : {
 
     },
     "Storage unavailable" : {
 
     },
     "Tap + to add one" : {
+
+    },
+    "Task" : {
 
     },
     "Task name" : {
@@ -266,13 +336,37 @@
     "TaskTrack" : {
 
     },
+    "The cycle ends here. Unfinished focus time is saved as interrupted." : {
+
+    },
     "This feature is on its way." : {
+
+    },
+    "Time for a Break" : {
+
+    },
+    "Time remaining" : {
 
     },
     "Update" : {
 
     },
     "Watch" : {
+
+    },
+    "You completed four focus sessions. Enjoy your 20-minute break." : {
+
+    },
+    "Your 5-minute break has started. Take a moment to recharge." : {
+
+    },
+    "Your break is over. Time to get back to your task." : {
+
+    },
+    "Your long break is over. You're ready for what comes next." : {
+
+    },
+    "Your next 25-minute focus session has started. Stay with your task." : {
 
     }
   },

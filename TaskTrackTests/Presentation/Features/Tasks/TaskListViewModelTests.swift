@@ -23,7 +23,7 @@ struct TaskListViewModelTests {
     }
 
     private func makeViewModel() -> TaskListViewModel {
-        ViewModelFactory(container: AppContainer(taskRepository: tasks, projectRepository: projects))
+        ViewModelFactory(container: AppContainer(taskRepository: tasks, projectRepository: projects, pomodoroRepository: FakePomodoroRepository()))
             .makeTaskListViewModel()
     }
 
