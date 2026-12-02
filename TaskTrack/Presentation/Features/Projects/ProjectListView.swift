@@ -5,6 +5,7 @@
 //  Created by Norman Sánchez on 01/12/26.
 //
 
+import Domain
 import SwiftUI
 
 /// All projects. Swipe to edit or delete; the default project can't be deleted.

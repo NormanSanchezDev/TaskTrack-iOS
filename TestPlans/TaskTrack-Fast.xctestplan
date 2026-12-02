@@ -1,0 +1,28 @@
+{
+  "configurations": [
+    {
+      "id": "ACA3CA54-2740-4153-99A3-41C465CA6D0F",
+      "name": "Default",
+      "options": {}
+    }
+  ],
+  "defaultOptions": {
+    "codeCoverage": false
+  },
+  "testTargets": [
+    {
+      "parallelizable": true,
+      "skippedTags": {
+        "tags": [
+          "slow"
+        ]
+      },
+      "target": {
+        "containerPath": "container:TaskTrack.xcodeproj",
+        "identifier": "D2E94B2330B7995800CDB69A",
+        "name": "TaskTrackTests"
+      }
+    }
+  ],
+  "version": 1
+}

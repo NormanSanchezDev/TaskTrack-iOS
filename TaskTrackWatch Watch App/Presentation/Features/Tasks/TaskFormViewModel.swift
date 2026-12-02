@@ -1,3 +1,4 @@
+import Domain
 import Foundation
 
 @Observable
@@ -22,24 +23,24 @@ final class TaskFormViewModel {
 
     private let taskID: UUID?
     private let initialProjectID: UUID?
-    private let fetchTasks: FetchTasksUseCase
-    private let fetchProjects: FetchProjectsUseCase
-    private let ensureDefaultProject: EnsureDefaultProjectUseCase
-    private let saveTask: SaveTaskUseCase
+    private let fetchTask: any FetchTaskUseCase
+    private let fetchProjects: any FetchProjectsUseCase
+    private let ensureDefaultProject: any EnsureDefaultProjectUseCase
+    private let saveTask: any SaveTaskUseCase
     private var createdAt: Date = .now
     private var hasLoaded = false
 
     init(
         taskID: UUID?,
         initialProjectID: UUID?,
-        fetchTasks: FetchTasksUseCase,
-        fetchProjects: FetchProjectsUseCase,
-        ensureDefaultProject: EnsureDefaultProjectUseCase,
-        saveTask: SaveTaskUseCase
+        fetchTask: any FetchTaskUseCase,
+        fetchProjects: any FetchProjectsUseCase,
+        ensureDefaultProject: any EnsureDefaultProjectUseCase,
+        saveTask: any SaveTaskUseCase
     ) {
         self.taskID = taskID
         self.initialProjectID = initialProjectID
-        self.fetchTasks = fetchTasks
+        self.fetchTask = fetchTask
         self.fetchProjects = fetchProjects
         self.ensureDefaultProject = ensureDefaultProject
         self.saveTask = saveTask
@@ -53,7 +54,7 @@ final class TaskFormViewModel {
         do {
             let inbox = try await ensureDefaultProject()
             projects = try await fetchProjects()
-            if let taskID, let task = try await fetchTasks.one(id: taskID) {
+            if let taskID, let task = try await fetchTask(id: taskID) {
                 apply(task)
             } else {
                 projectID = initialProjectID ?? inbox.id

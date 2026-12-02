@@ -1,0 +1,28 @@
+{
+  "configurations": [
+    {
+      "id": "21BFF497-98F1-437A-B333-1F76EA9E07ED",
+      "name": "Default",
+      "options": {}
+    }
+  ],
+  "defaultOptions": {
+    "codeCoverage": false
+  },
+  "testTargets": [
+    {
+      "parallelizable": true,
+      "skippedTags": {
+        "tags": [
+          "slow"
+        ]
+      },
+      "target": {
+        "containerPath": "container:TaskTrack.xcodeproj",
+        "identifier": "D2E94B4B30B799AB00CDB69A",
+        "name": "TaskTrackWatch Watch AppTests"
+      }
+    }
+  ],
+  "version": 1
+}

@@ -1,3 +1,4 @@
+import Domain
 import Foundation
 
 @Observable
@@ -9,18 +10,18 @@ final class ProjectDetailViewModel {
     private(set) var errorMessage = ""
     var isShowingError = false
 
-    private let fetchProjects: FetchProjectsUseCase
-    private let fetchTasks: FetchTasksUseCase
-    private let deleteTask: DeleteTaskUseCase
+    private let fetchProject: any FetchProjectUseCase
+    private let fetchTasks: any FetchTasksUseCase
+    private let deleteTask: any DeleteTaskUseCase
 
     init(
         projectID: UUID,
-        fetchProjects: FetchProjectsUseCase,
-        fetchTasks: FetchTasksUseCase,
-        deleteTask: DeleteTaskUseCase
+        fetchProject: any FetchProjectUseCase,
+        fetchTasks: any FetchTasksUseCase,
+        deleteTask: any DeleteTaskUseCase
     ) {
         self.projectID = projectID
-        self.fetchProjects = fetchProjects
+        self.fetchProject = fetchProject
         self.fetchTasks = fetchTasks
         self.deleteTask = deleteTask
     }
@@ -29,7 +30,7 @@ final class ProjectDetailViewModel {
         isLoading = true
         defer { isLoading = false }
         do {
-            project = try await fetchProjects.one(id: projectID)
+            project = try await fetchProject(id: projectID)
             tasks = try await fetchTasks(projectID: projectID)
         } catch {
             present(error)

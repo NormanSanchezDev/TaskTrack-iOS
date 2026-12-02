@@ -23,24 +23,28 @@ final class HomeViewModel {
             ),
             options: [
                 .init(
+                    id: "pomodoro",
                     title: LocalizedStringKey("home_pomodoro_card_title"),
                     body: LocalizedStringKey("home_pomodoro_card_body"),
                     leadingIcon: "alarm",
                     action: { navigate(.pomodoro) }
                 ),
                 .init(
+                    id: "tasks",
                     title: LocalizedStringKey("home_todo_card_title"),
                     body: LocalizedStringKey("home_todo_card_body"),
                     leadingIcon: "pencil.and.list.clipboard",
                     action: { navigate(.taskList) }
                 ),
                 .init(
+                    id: "projects",
                     title: LocalizedStringKey("home_projects_card_title"),
                     body: LocalizedStringKey("home_projects_card_body"),
                     leadingIcon: "rectangle.stack",
                     action: { navigate(.projectList) }
                 ),
                 .init(
+                    id: "settings",
                     title: LocalizedStringKey("home_settings_title"),
                     body: LocalizedStringKey("home_settings_body"),
                     leadingIcon: "gear",

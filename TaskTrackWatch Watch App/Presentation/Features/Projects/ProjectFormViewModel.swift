@@ -1,3 +1,4 @@
+import Domain
 import Foundation
 
 @Observable
@@ -16,14 +17,14 @@ final class ProjectFormViewModel {
     }
 
     private let projectID: UUID?
-    private let fetchProjects: FetchProjectsUseCase
-    private let saveProject: SaveProjectUseCase
+    private let fetchProject: any FetchProjectUseCase
+    private let saveProject: any SaveProjectUseCase
     private var existing: Project?
     private var hasLoaded = false
 
-    init(projectID: UUID?, fetchProjects: FetchProjectsUseCase, saveProject: SaveProjectUseCase) {
+    init(projectID: UUID?, fetchProject: any FetchProjectUseCase, saveProject: any SaveProjectUseCase) {
         self.projectID = projectID
-        self.fetchProjects = fetchProjects
+        self.fetchProject = fetchProject
         self.saveProject = saveProject
     }
 
@@ -32,7 +33,7 @@ final class ProjectFormViewModel {
         guard !hasLoaded, let projectID else { return }
         hasLoaded = true
         do {
-            guard let project = try await fetchProjects.one(id: projectID) else {
+            guard let project = try await fetchProject(id: projectID) else {
                 throw DomainError.projectNotFound
             }
             existing = project

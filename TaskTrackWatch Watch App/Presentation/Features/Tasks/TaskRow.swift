@@ -1,3 +1,5 @@
+import Domain
+import Shared
 import SwiftUI
 
 /// One task: status icon tinted with the project color, title and due date.

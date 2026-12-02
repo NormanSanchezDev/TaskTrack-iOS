@@ -9,7 +9,7 @@ import SwiftUI
 
 @main
 struct TaskTrackApp: App {
-    private let dependencies = Result { try AppDependencies.live() }
+    private let container = Result { try AppContainer.live() }
 
     var body: some Scene {
         WindowGroup {
@@ -20,9 +20,9 @@ struct TaskTrackApp: App {
 
     @ViewBuilder
     private var root: some View {
-        switch dependencies {
-        case .success(let dependencies):
-            ContentView(factory: ViewModelFactory(dependencies: dependencies))
+        switch container {
+        case .success(let container):
+            ContentView(factory: ViewModelFactory(container: container))
         case .failure(let error):
             StartupErrorView(message: error.localizedDescription)
         }

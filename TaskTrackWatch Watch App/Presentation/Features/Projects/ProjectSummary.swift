@@ -1,3 +1,4 @@
+import Domain
 import Foundation
 
 /// A project together with its number of tasks, for list display.

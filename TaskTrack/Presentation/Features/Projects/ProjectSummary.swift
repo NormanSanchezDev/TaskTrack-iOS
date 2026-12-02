@@ -5,6 +5,7 @@
 //  Created by Norman Sánchez on 01/12/26.
 //
 
+import Domain
 import Foundation
 
 /// A project together with its number of tasks, for list display.

@@ -12,7 +12,7 @@ Reglas obligatorias para crear, modificar o refactorizar código en este proyect
 
 ## Flujo de trabajo
 
-1. **Investigar con `graphify`** antes de leer o editar código.
+1. El orquestador y los especialistas consultan primero el grafo existente antes de explorar, revisar o editar código. Reutilizar la consulta recibida en el encargo y ampliar solo para una duda nueva.
 2. **Ubicar con `rtk`** (`rtk grep`, `rtk find`, `rtk read`).
 3. Usar `Read` nativo solo con una ruta exacta ya conocida.
 4. Preguntar antes de modificar o eliminar código, archivos o comentarios que no forman parte de la petición.
@@ -25,17 +25,17 @@ Prohibido: `grep`, `find`, `cat`, `head`, `tail`, `rg` y `git status` sin el pre
 El grafo vive en `graphify-out/` (`graph.json`, `GRAPH_REPORT.md`).
 
 ```bash
-graphify query "¿cómo se construye TaskListViewModel?"
-graphify explain "ProjectFormViewModel"
-graphify path "TaskFormView" "SaveTaskUseCase"
-graphify affected "TTTheme"
-graphify god-nodes
-graphify update .
+rtk proxy graphify query "¿cómo se construye TaskListViewModel?"
+rtk proxy graphify explain "ProjectFormViewModel"
+rtk proxy graphify path "TaskFormView" "SaveTaskUseCase"
+rtk proxy graphify affected "TTTheme"
+rtk proxy graphify god-nodes
+rtk proxy graphify update .
 ```
 
-- Empezar por `graphify-out/GRAPH_REPORT.md` para orientarse.
+- Empezar con una consulta concreta y un presupuesto corto (p. ej., `--budget 600`). Leer únicamente las rutas pertinentes. Si una ruta del grafo ha cambiado, confirmarla con RTK.
 - Usar `graphify affected` antes de cambiar un tipo compartido.
-- Ejecutar `graphify update .` después de añadir, mover o eliminar archivos Swift.
+- El orquestador ejecuta `rtk proxy graphify update .` una vez al cierre de los cambios de código. Si RTK o graphify fallan, diagnosticar y comunicar el bloqueo.
 
 <!-- rtk-instructions v2 -->
 ## Comandos con rtk
@@ -50,15 +50,42 @@ rtk ls TaskTrack
 rtk find "*.swift" TaskTrack
 rtk grep "ttThemeApp" TaskTrack
 rtk read TaskTrack/DesignSystem/Theme/TTTheme.swift
-xcodebuild -scheme TaskTrack -destination 'generic/platform=iOS Simulator' -quiet build 2>&1 | rtk grep -E "error:|BUILD"
-xcodebuild -scheme TaskTrack -destination 'platform=iOS Simulator,name=iPhone 17' -quiet test 2>&1 | rtk grep -E "error:|failed|TEST"
+rtk proxy xcodebuild -scheme TaskTrack -destination 'generic/platform=iOS Simulator' -quiet build
+rtk proxy xcodebuild test -scheme TaskTrack -testPlan TaskTrack-Unit -destination 'platform=iOS Simulator,name=iPhone Air' -quiet
+rtk proxy swift test --package-path Packages/TaskTrackKit
 ```
 
-`xcodebuild` es la excepción al prefijo `rtk`: `rtk err` y `rtk test` rompen el destino entre comillas. Filtrar su salida con `| rtk grep`.
+Usar el comando dedicado de RTK cuando exista y `rtk proxy <comando>` en los demás casos. Con Xcode, usar `rtk proxy xcodebuild` y comprobar su código de salida.
 
-## Arquitectura: MVVM
+## MVVM + Clean Architecture
 
-Cada pantalla tiene tres piezas:
+Presentación depende de Domain. Data implementa los contratos de Domain y concentra SwiftData. Domain permanece independiente de presentación y persistencia. La composición de dependencias conecta las implementaciones concretas con sus consumidores.
+
+Seis capas. Domain, Data y Shared son módulos del paquete `Packages/TaskTrackKit`, así que el compilador impide las importaciones prohibidas.
+
+| Capa | Ubicación | Puede importar | Nunca importa |
+|------|-----------|----------------|---------------|
+| Domain | `Packages/TaskTrackKit/Sources/Domain` | Foundation | SwiftUI, SwiftData, Data |
+| Data | `Packages/TaskTrackKit/Sources/Data` | Domain, SwiftData | SwiftUI |
+| Shared | `Packages/TaskTrackKit/Sources/Shared` | Foundation, SwiftUI (extensiones de valor) | Domain, Data |
+| Presentation | `<Target>/Presentation/Features` | Domain, Shared | Data, SwiftData |
+| Navigation | `<Target>/Navigation` | Domain (IDs) | Data, SwiftData |
+| Design System | `<Target>/DesignSystem` | SwiftUI, Shared | Domain, Data |
+| Composición | `<Target>/App/DI` | Todas | — |
+
+### Inyección de dependencias
+
+- `AppContainer` (`App/DI/`) es la raíz de composición. Es el único tipo de la app que importa `Data`. Crea los repositorios SwiftData y expone cada caso de uso como `any XxxUseCase`, creado una sola vez con `lazy`.
+- Variantes: `AppContainer.live()` (store en disco), `.inMemory()` (tests) y `.preview()` (datos de ejemplo). En tests de ViewModel, `AppContainer(taskRepository:projectRepository:)` recibe los fakes de `TestSupport`.
+- `ViewModelFactory` recibe el `AppContainer` y solo arma ViewModels.
+- Para agregar un caso de uso:
+  1. Crear el protocolo y su `Default…` en `Domain/UseCases/<Feature>/`, uno por archivo, con `callAsFunction`.
+  2. Registrarlo en `AppContainer` de cada app que lo use.
+  3. Inyectarlo desde `ViewModelFactory`.
+
+Reutilizar los tipos del módulo propietario. Añadir una capa, protocolo o dependencia solo cuando resuelva una necesidad del cambio. Una subvista que solo presenta datos recibe valores y acciones de su pantalla.
+
+En una pantalla con estado y acciones:
 
 | Pieza | Responsabilidad | Reglas |
 |-------|-----------------|--------|
@@ -68,7 +95,8 @@ Cada pantalla tiene tres piezas:
 
 Reglas:
 
-- La vista recibe su ViewModel creado por `ViewModelFactory` (`Core/DI/`).
+- La vista recibe su ViewModel creado por `ViewModelFactory` (`App/DI/`).
+- El ViewModel depende de protocolos (`any FetchTasksUseCase`), nunca de implementaciones `Default…`.
 - El ViewModel no importa SwiftUI salvo que necesite un tipo de SwiftUI concreto.
 - El ViewModel nunca toca SwiftData. Usa casos de uso (`Domain/UseCases/`).
 - Los casos de uso dependen de protocolos en `Domain/Repositories/`.
@@ -79,6 +107,7 @@ Reglas:
 Plantilla de ViewModel:
 
 ```swift
+import Domain
 import Foundation
 
 @Observable
@@ -88,9 +117,9 @@ final class TaskListViewModel {
     private(set) var errorMessage = ""
     var isShowingError = false
 
-    private let fetchTasks: FetchTasksUseCase
+    private let fetchTasks: any FetchTasksUseCase
 
-    init(fetchTasks: FetchTasksUseCase) {
+    init(fetchTasks: any FetchTasksUseCase) {
         self.fetchTasks = fetchTasks
     }
 
@@ -111,37 +140,80 @@ final class TaskListViewModel {
 }
 ```
 
+### Local-first
+
+Para los datos que gestiona el usuario, el repositorio local es la fuente de verdad. Consultar, crear, editar y eliminar debe funcionar sin conexión. Confirmar el guardado en la interfaz solo tras persistir el cambio. Si falla, conservar la entrada recuperable e informar del error. Incorporar sincronización únicamente si forma parte de la petición y mantener disponible la operación local.
+
 ## Estructura de carpetas
 
 Todo archivo nuevo va en su carpeta. No dejar archivos sueltos en la raíz del target.
 
 ```
-<Target>/
+Packages/TaskTrackKit/
+├── Sources/
+│   ├── Domain/                Entities, Errors, Repositories (protocolos), UseCases/<Feature>/
+│   ├── Data/                  Persistence (@Model, PersistenceController, SampleData), Mappers, Repositories
+│   └── Shared/                Extensiones transversales sin lógica de negocio
+└── Tests/
+    ├── DomainTests/           Casos de uso con fakes
+    ├── DataTests/             Repositorios SwiftData en memoria (tag slow)
+    └── TestSupport/           Tags, fakes de repositorio
+<Target>/                      TaskTrack o TaskTrackWatch Watch App
 ├── App/                       Entrada (@main), ContentView, vistas de arranque
-├── Core/
-│   └── DI/                    AppDependencies, ViewModelFactory
-├── Domain/
-│   ├── Entities/              Modelos de dominio (struct)
-│   ├── Errors/                DomainError
-│   ├── Repositories/          Protocolos de repositorio
-│   └── UseCases/<Feature>/    Un caso de uso por archivo
-├── Data/
-│   ├── Persistence/           SwiftData: @Model, PersistenceController
-│   ├── Mappers/               Entidad SwiftData <-> dominio
-│   └── Repositories/          Implementaciones SwiftData
+│   └── DI/                    AppContainer, ViewModelFactory
+├── Navigation/                AppRoute, AppRouter, RouteDestination
 ├── DesignSystem/
 │   ├── Foundation/            Colors, Typography, Spacing, Shapes, Glass
 │   ├── Theme/                 TTTheme, Theme+Environment
-│   └── Components/<Nombre>/   Componentes reutilizables (TTButton, Card...)
+│   └── Components/<Nombre>/   Componentes reutilizables (TTButton, CardView...)
 └── Presentation/
-    ├── Navigation/            AppRoute, AppRouter
     └── Features/<Feature>/    XxxView.swift, XxxViewModel.swift, subvistas
+TestPlans/                     TaskTrack-Unit, TaskTrack-Fast, TaskTrack-UI, TaskTrackWatch-Unit, TaskTrackWatch-Fast
+documentation/                 Vault de Obsidian
 ```
 
 - Una feature = una carpeta en `Presentation/Features/`.
-- Un tipo principal por archivo. Nombre del archivo = nombre del tipo.
-- El target iOS sigue la misma estructura que el Watch. Crear `Domain/`, `Data/` y `Core/` en iOS cuando la primera feature lo necesite.
+- Un tipo por archivo. Nombre del archivo = nombre del tipo. Solo los helpers `private` de `#Preview` comparten archivo.
+- Domain, Data y Shared viven en `Packages/TaskTrackKit/`. Sus tipos usados por la app son `public`. Comprobar el módulo propietario antes de añadir un tipo al target.
 - Los tests replican la carpeta del código que prueban.
+
+## Testing (Swift Testing)
+
+Seguir la guía de Apple (developer.apple.com/documentation/testing). Sin XCTest en tests unitarios.
+
+- Suite: `struct XxxTests` con `@Suite("Nombre legible", .tags(...))`. Las suites de la app llevan `@MainActor`.
+- Test: función en lowerCamelCase que describe el comportamiento y nombre legible: `@Test("Saving a blank title throws emptyName")`.
+- Un archivo por suite, en la carpeta espejo del código probado.
+- Tags en `Packages/TaskTrackKit/Tests/TestSupport/Tags/Tag+TaskTrack.swift`, declaradas `nonisolated` con `@Tag`. Las tags de la suite se heredan.
+
+| Grupo | Tags |
+|-------|------|
+| Capa | `domain`, `data`, `presentation` |
+| Tipo | `useCase`, `repository`, `viewModel`, `persistence` |
+| Feature | `tasks`, `projects`, `pomodoro` |
+| Velocidad | `slow` (SwiftData o timers reales) |
+
+- Usar `arguments:` para validaciones, `#require` para opcionales y `#expect(throws:)` para errores.
+- Fakes compartidos en `TestSupport/Fakes/`. No usar SwiftData en tests de ViewModel.
+
+| Test plan | Scheme | Contenido |
+|-----------|--------|-----------|
+| `TaskTrack-Unit` (por defecto) | TaskTrack | `TaskTrackTests` con cobertura |
+| `TaskTrack-Fast` | TaskTrack | `TaskTrackTests` sin tag `slow` |
+| `TaskTrack-UI` | TaskTrack | `TaskTrackUITests` |
+| `TaskTrackWatch-Unit` (por defecto) | TaskTrackWatch Watch App | `TaskTrackWatch Watch AppTests` con cobertura |
+| `TaskTrackWatch-Fast` | TaskTrackWatch Watch App | Sin tag `slow` |
+
+Los tests del paquete (`DomainTests`, `DataTests`) corren con `swift test --package-path Packages/TaskTrackKit`, sin simulador.
+
+## Documentación (vault de Obsidian)
+
+- El vault vive en `documentation/`. Inicio: `documentation/README.md`.
+- Toda feature, caso de uso relevante, ADR, bug o change request tiene su nota, creada desde `documentation/99-Templates/`.
+- Frontmatter obligatorio y tags jerárquicas (`type/…`, `layer/…`, `feature/…`, `platform/…`, `status/…`). Taxonomía en `documentation/00-Meta/Tags.md`.
+- Documentación detallada con tablas y diagramas en bloques `d2`. Sin secciones de resumen.
+- Enlazar cada nota con su `_Index` (MOC) y con las notas relacionadas mediante wikilinks.
+- Validar cada bloque `d2` con la CLI `d2` antes de terminar.
 
 ## Design System
 
@@ -170,37 +242,21 @@ Si falta un token, añadirlo en `DesignSystem/Foundation/` y en `TTTheme` para l
 
 ### Documentación (SwiftDoc)
 
-Esta regla anula la de `~/.claude/CLAUDE.md` sobre `/** */`, que es estilo KDoc de Android.
+En este proyecto, usar exclusivamente SwiftDoc de línea (`///`) encima de la declaración cuando el lector necesite conocer un contrato que la firma no expresa. Por ejemplo, documentar qué ocurre con las tareas al eliminar su proyecto. Si el nombre, la firma y los tests ya explican el comportamiento, omitir el comentario.
 
-- Documentar solo con SwiftDoc: `///` en la línea anterior a la declaración, con Markdown.
-- Prohibido: `/** */`, `/* */` y comentarios `//` dentro del código.
-- Documentar solo lo que aporta información que el nombre y la firma no dan: reglas de negocio, efectos secundarios, errores, valores límite, por qué de una decisión.
-- No documentar lo obvio. `/// State for the list of tasks.` sobre `TaskListViewModel` sobra; mejor sin comentario.
-- Primera línea: resumen de una frase. Si hace falta más, línea `///` vacía y luego la discusión.
-- Funciones con parámetros, retorno o errores no evidentes usan los campos de Apple:
-
-```swift
-/// Trims the task title and saves the task.
-///
-/// - Parameter task: The task to insert, or to update when its identifier already exists.
-/// - Returns: `true` when the task was saved.
-/// - Throws: ``DomainError/emptyName`` if the trimmed title is empty.
-```
-
-- Con varios parámetros, usar `- Parameters:` y una línea `- nombre: descripción` por parámetro.
-- Enlazar símbolos con doble acento grave: ``` ``TaskItem`` ```, ``` ``DomainError/projectNotFound`` ```.
-- Código en línea con un acento grave: `` `nil` ``, `` `true` ``.
-- Los tests no se documentan, salvo fakes o ayudas con comportamiento no obvio.
+- Describir el comportamiento en una frase. Añadir `- Parameter`, `- Returns` o `- Throws` únicamente cuando aporten información específica.
+- Evitar comentarios de bloque, explicaciones paso a paso y documentación que repita nombres o aserciones. Aplicar el mismo criterio a producción, pruebas y ejemplos Swift del vault.
+- Conservar las cabeceras existentes de Xcode y las directivas que necesita la herramienta, como `swift-tools-version` en el manifiesto del paquete.
 
 ### General
 
-- Conservar siempre la cabecera de archivo generada por Xcode. Es la única excepción a la regla de `//`.
 - Preferir nombres claros y funciones privadas pequeñas a comentarios.
 - Identificadores en inglés. Textos de UI con `LocalizedStringKey`.
 
 ## Antes de terminar
 
 1. Compilar el scheme afectado (`TaskTrack` o `TaskTrackWatch Watch App`).
-2. Ejecutar los tests del target si se tocó `Domain/`, `Data/` o un ViewModel.
-3. Ejecutar `graphify update .` si cambió la estructura de archivos.
-4. Revisar con `rtk git diff` que no hay comentarios `//`, `/** */` ni colores literales, y que la documentación usa `///`.
+2. Ejecutar `swift test --package-path Packages/TaskTrackKit` si se tocó Domain o Data, y el test plan `-Unit` del scheme si se tocó un ViewModel.
+3. Actualizar la nota del vault afectada.
+4. El orquestador actualiza el grafo si cambió código.
+5. Revisar el diff y los archivos nuevos del encargo. Comprobar que cada comentario añadido explica un contrato necesario y usa SwiftDoc, que las dependencias respetan las capas y que el flujo local afectado funciona sin red. Eliminar abstracciones sin uso concreto y comprobar los tokens del Design System en las vistas modificadas.

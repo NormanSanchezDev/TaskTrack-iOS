@@ -10,6 +10,12 @@
       "Base",
     ],
   },
+  "packages": [
+    {
+      "kind": "local",
+      "path": "Packages/TaskTrackKit",
+    },
+  ],
   "files": [
     {
       "kind": "folder",
@@ -26,7 +32,6 @@
         },
       ],
     },
-    { "kind": "folder", "path": "Shared", "target-membership": [ "TaskTrack", "TaskTrackWatch Watch App" ] },
     { "kind": "folder", "path": "TaskTrackTests", "target-membership": [ "TaskTrackTests" ] },
     { "kind": "folder", "path": "TaskTrackUITests", "target-membership": [ "TaskTrackUITests" ] },
     { "kind": "folder", "path": "TaskTrackWatch Watch App", "target-membership": [ "TaskTrackWatch Watch App" ] },
@@ -51,6 +56,11 @@
       "id": "D2E94B1230B7995700CDB69A",
       "product": "Products/TaskTrack.app",
       "product-type": "application",
+      "package-product-members": [
+        { "package": "TaskTrackKit", "product-name": "Domain", "build-phase": { "build-phase": "frameworks" } },
+        { "package": "TaskTrackKit", "product-name": "Data", "build-phase": { "build-phase": "frameworks" } },
+        { "package": "TaskTrackKit", "product-name": "Shared", "build-phase": { "build-phase": "frameworks" } },
+      ],
       "dependencies": [
         "TaskTrackWatch Watch App",
       ],
@@ -93,7 +103,7 @@
         "SWIFT_DEFAULT_ACTOR_ISOLATION": "MainActor",
         "SWIFT_EMIT_LOC_STRINGS": "YES",
         "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
-        "SWIFT_VERSION": "5.0",
+        "SWIFT_VERSION": "6.0",
         "TARGETED_DEVICE_FAMILY": "1,2",
       },
     }, {
@@ -101,6 +111,10 @@
       "id": "D2E94B2330B7995800CDB69A",
       "product": "Products/TaskTrackTests.xctest",
       "product-type": "bundle.unit-test",
+      "package-product-members": [
+        { "package": "TaskTrackKit", "product-name": "Domain", "build-phase": { "build-phase": "frameworks" } },
+        { "package": "TaskTrackKit", "product-name": "TestSupport", "build-phase": { "build-phase": "frameworks" } },
+      ],
       "test-host-target": "TaskTrack",
       "dependencies": [
         "TaskTrack",
@@ -124,7 +138,7 @@
         "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
         "SWIFT_EMIT_LOC_STRINGS": "NO",
         "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
-        "SWIFT_VERSION": "5.0",
+        "SWIFT_VERSION": "6.0",
         "TARGETED_DEVICE_FAMILY": "1,2",
         "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/TaskTrack.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/TaskTrack",
       },
@@ -154,7 +168,7 @@
         "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
         "SWIFT_EMIT_LOC_STRINGS": "NO",
         "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
-        "SWIFT_VERSION": "5.0",
+        "SWIFT_VERSION": "6.0",
         "TARGETED_DEVICE_FAMILY": "1,2",
         "TEST_TARGET_NAME": "TaskTrack",
       },
@@ -163,6 +177,11 @@
       "id": "D2E94B3F30B799AB00CDB69A",
       "product": "Products/TaskTrackWatch Watch App.app",
       "product-type": "application",
+      "package-product-members": [
+        { "package": "TaskTrackKit", "product-name": "Domain", "build-phase": { "build-phase": "frameworks" } },
+        { "package": "TaskTrackKit", "product-name": "Data", "build-phase": { "build-phase": "frameworks" } },
+        { "package": "TaskTrackKit", "product-name": "Shared", "build-phase": { "build-phase": "frameworks" } },
+      ],
       "build-phases": [
         "compile-sources",
         "frameworks",
@@ -193,7 +212,7 @@
         "SWIFT_DEFAULT_ACTOR_ISOLATION": "MainActor",
         "SWIFT_EMIT_LOC_STRINGS": "YES",
         "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
-        "SWIFT_VERSION": "5.0",
+        "SWIFT_VERSION": "6.0",
         "TARGETED_DEVICE_FAMILY": "4",
         "WATCHOS_DEPLOYMENT_TARGET": "27.0",
       },
@@ -202,6 +221,10 @@
       "id": "D2E94B4B30B799AB00CDB69A",
       "product": "Products/TaskTrackWatch Watch AppTests.xctest",
       "product-type": "bundle.unit-test",
+      "package-product-members": [
+        { "package": "TaskTrackKit", "product-name": "Domain", "build-phase": { "build-phase": "frameworks" } },
+        { "package": "TaskTrackKit", "product-name": "TestSupport", "build-phase": { "build-phase": "frameworks" } },
+      ],
       "test-host-target": "TaskTrackWatch Watch App",
       "dependencies": [
         "TaskTrackWatch Watch App",
@@ -225,7 +248,7 @@
         "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
         "SWIFT_EMIT_LOC_STRINGS": "NO",
         "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
-        "SWIFT_VERSION": "5.0",
+        "SWIFT_VERSION": "6.0",
         "TARGETED_DEVICE_FAMILY": "4",
         "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/TaskTrackWatch Watch App.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/TaskTrackWatch Watch App",
         "WATCHOS_DEPLOYMENT_TARGET": "27.2",
@@ -257,7 +280,7 @@
         "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
         "SWIFT_EMIT_LOC_STRINGS": "NO",
         "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
-        "SWIFT_VERSION": "5.0",
+        "SWIFT_VERSION": "6.0",
         "TARGETED_DEVICE_FAMILY": "4",
         "TEST_TARGET_NAME": "TaskTrackWatch Watch App",
         "WATCHOS_DEPLOYMENT_TARGET": "27.2",

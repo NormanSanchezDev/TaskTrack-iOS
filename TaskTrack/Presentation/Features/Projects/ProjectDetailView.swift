@@ -5,6 +5,7 @@
 //  Created by Norman Sánchez on 01/12/26.
 //
 
+import Domain
 import SwiftUI
 
 /// Tasks of one project, with shortcuts to edit the project and add a task to it.

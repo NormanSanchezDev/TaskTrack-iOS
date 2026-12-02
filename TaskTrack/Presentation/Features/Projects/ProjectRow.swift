@@ -5,6 +5,8 @@
 //  Created by Norman Sánchez on 01/12/26.
 //
 
+import Domain
+import Shared
 import SwiftUI
 
 /// One project: emoji on a tinted badge, name and task count.

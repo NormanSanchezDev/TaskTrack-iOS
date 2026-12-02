@@ -1,0 +1,62 @@
+---
+title: "Presentation layer"
+aliases: []
+type: architecture
+status: active
+created: 2026-12-01
+updated: 2026-12-01
+platform:
+  - ios
+  - watchos
+layer:
+  - presentation
+feature: []
+tags:
+  - type/architecture
+  - layer/presentation
+related:
+  - "[[02-Development/01-Architecture/Dependency-Injection]]"
+  - "[[02-Development/02-Features/_Index]]"
+---
+
+# Presentation layer
+
+Location: `<Target>/Presentation/Features/<Feature>`. One folder per feature, one type per file.
+
+## Screen anatomy
+
+```d2
+direction: right
+view: XxxView {shape: rectangle}
+vm: XxxViewModel {shape: rectangle}
+uc: any XxxUseCase {shape: hexagon}
+view -> vm: "@State, actions (await vm.load())"
+vm -> view: "private(set) state (Observation)"
+vm -> uc: callAsFunction
+uc -> vm: entities / DomainError
+```
+
+| Rule | Detail |
+|------|--------|
+| View owns its view model | `@State private var viewModel: XxxViewModel`, set in `init(viewModel:)` |
+| Async work | `.task { await viewModel.load() }`, never in `init` or `body` |
+| State | `private(set) var`; only bindable inputs (form fields, `isShowingError`) are `var` |
+| Errors | `errorMessage` + `isShowingError`, shown with `.alert` |
+| Dependencies | Use case protocols (`any FetchTasksUseCase`) injected in `init` |
+| Imports | `Domain`, `Foundation`; `SwiftUI` only if a SwiftUI type is needed (for example `LocalizedStringKey`) |
+| Previews | Every view has `#Preview` built with `ViewModelFactory.preview()` |
+| Tokens | Colours, fonts, spacing and radii from `theme`; no literals |
+
+## View models per platform
+
+| View model | iOS | watchOS | Use cases |
+|------------|-----|---------|-----------|
+| `HomeViewModel` | Yes | — (Home is a static list) | — (navigation closure) |
+| `TaskListViewModel` | Yes | Yes | `FetchTasks`, `FetchProjects`, `DeleteTask` |
+| `TaskFormViewModel` | Yes | Yes | `FetchTask`, `FetchProjects`, `EnsureDefaultProject`, `SaveTask` |
+| `ProjectListViewModel` | Yes | Yes | `FetchProjects`, `CountProjectTasks`, `EnsureDefaultProject`, `DeleteProject` |
+| `ProjectDetailViewModel` | Yes | Yes | `FetchProject`, `FetchTasks`, `DeleteTask` |
+| `ProjectFormViewModel` | Yes | Yes | `FetchProject`, `SaveProject` |
+| `PomodoroViewModel` | Yes | — (Coming soon) | — (clock closure) |
+
+Feature details: [[02-Development/02-Features/_Index|Features]]. Back to [[02-Development/01-Architecture/_Index|Architecture]].

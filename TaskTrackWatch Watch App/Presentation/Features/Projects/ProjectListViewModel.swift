@@ -1,3 +1,4 @@
+import Domain
 import Foundation
 
 /// State for the list of projects, including delete confirmation.
@@ -10,16 +11,19 @@ final class ProjectListViewModel {
     var isShowingError = false
     var isConfirmingDeletion = false
 
-    private let fetchProjects: FetchProjectsUseCase
-    private let ensureDefaultProject: EnsureDefaultProjectUseCase
-    private let deleteProject: DeleteProjectUseCase
+    private let fetchProjects: any FetchProjectsUseCase
+    private let countProjectTasks: any CountProjectTasksUseCase
+    private let ensureDefaultProject: any EnsureDefaultProjectUseCase
+    private let deleteProject: any DeleteProjectUseCase
 
     init(
-        fetchProjects: FetchProjectsUseCase,
-        ensureDefaultProject: EnsureDefaultProjectUseCase,
-        deleteProject: DeleteProjectUseCase
+        fetchProjects: any FetchProjectsUseCase,
+        countProjectTasks: any CountProjectTasksUseCase,
+        ensureDefaultProject: any EnsureDefaultProjectUseCase,
+        deleteProject: any DeleteProjectUseCase
     ) {
         self.fetchProjects = fetchProjects
+        self.countProjectTasks = countProjectTasks
         self.ensureDefaultProject = ensureDefaultProject
         self.deleteProject = deleteProject
     }
@@ -31,7 +35,7 @@ final class ProjectListViewModel {
             try await ensureDefaultProject()
             var result: [ProjectSummary] = []
             for project in try await fetchProjects() {
-                let count = try await fetchProjects.taskCount(projectID: project.id)
+                let count = try await countProjectTasks(projectID: project.id)
                 result.append(ProjectSummary(project: project, taskCount: count))
             }
             summaries = result

@@ -1,3 +1,4 @@
+import Domain
 import SwiftUI
 
 /// One project: color dot, name and task count.

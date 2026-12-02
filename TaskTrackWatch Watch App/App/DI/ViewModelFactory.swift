@@ -1,0 +1,72 @@
+//
+//  ViewModelFactory.swift
+//  TaskTrackWatch Watch App
+//
+//  Created by Norman Sánchez on 01/12/26.
+//
+
+import Domain
+import Foundation
+
+/// Builds each screen's view model from the use cases in ``AppContainer``.
+struct ViewModelFactory {
+    private let container: AppContainer
+
+    init(container: AppContainer) {
+        self.container = container
+    }
+
+    static func preview() -> ViewModelFactory {
+        ViewModelFactory(container: .preview())
+    }
+
+    /// Creates the Inbox on first launch. Errors are ignored: the next save retries it.
+    func ensureDefaultProject() async {
+        _ = try? await container.ensureDefaultProject()
+    }
+
+    func makeTaskListViewModel() -> TaskListViewModel {
+        TaskListViewModel(
+            fetchTasks: container.fetchTasks,
+            fetchProjects: container.fetchProjects,
+            deleteTask: container.deleteTask
+        )
+    }
+
+    func makeTaskFormViewModel(taskID: UUID?, projectID: UUID?) -> TaskFormViewModel {
+        TaskFormViewModel(
+            taskID: taskID,
+            initialProjectID: projectID,
+            fetchTask: container.fetchTask,
+            fetchProjects: container.fetchProjects,
+            ensureDefaultProject: container.ensureDefaultProject,
+            saveTask: container.saveTask
+        )
+    }
+
+    func makeProjectListViewModel() -> ProjectListViewModel {
+        ProjectListViewModel(
+            fetchProjects: container.fetchProjects,
+            countProjectTasks: container.countProjectTasks,
+            ensureDefaultProject: container.ensureDefaultProject,
+            deleteProject: container.deleteProject
+        )
+    }
+
+    func makeProjectDetailViewModel(projectID: UUID) -> ProjectDetailViewModel {
+        ProjectDetailViewModel(
+            projectID: projectID,
+            fetchProject: container.fetchProject,
+            fetchTasks: container.fetchTasks,
+            deleteTask: container.deleteTask
+        )
+    }
+
+    func makeProjectFormViewModel(projectID: UUID?) -> ProjectFormViewModel {
+        ProjectFormViewModel(
+            projectID: projectID,
+            fetchProject: container.fetchProject,
+            saveProject: container.saveProject
+        )
+    }
+}

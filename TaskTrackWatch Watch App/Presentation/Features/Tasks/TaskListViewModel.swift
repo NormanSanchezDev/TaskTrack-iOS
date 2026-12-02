@@ -1,3 +1,4 @@
+import Domain
 import Foundation
 
 @Observable
@@ -8,11 +9,11 @@ final class TaskListViewModel {
     private(set) var errorMessage = ""
     var isShowingError = false
 
-    private let fetchTasks: FetchTasksUseCase
-    private let fetchProjects: FetchProjectsUseCase
-    private let deleteTask: DeleteTaskUseCase
+    private let fetchTasks: any FetchTasksUseCase
+    private let fetchProjects: any FetchProjectsUseCase
+    private let deleteTask: any DeleteTaskUseCase
 
-    init(fetchTasks: FetchTasksUseCase, fetchProjects: FetchProjectsUseCase, deleteTask: DeleteTaskUseCase) {
+    init(fetchTasks: any FetchTasksUseCase, fetchProjects: any FetchProjectsUseCase, deleteTask: any DeleteTaskUseCase) {
         self.fetchTasks = fetchTasks
         self.fetchProjects = fetchProjects
         self.deleteTask = deleteTask

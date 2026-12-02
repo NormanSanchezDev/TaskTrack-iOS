@@ -1,0 +1,23 @@
+{
+  "configurations": [
+    {
+      "id": "110C7586-B75F-43D7-8F29-BA681B4248EC",
+      "name": "Default",
+      "options": {}
+    }
+  ],
+  "defaultOptions": {
+    "codeCoverage": true
+  },
+  "testTargets": [
+    {
+      "parallelizable": true,
+      "target": {
+        "containerPath": "container:TaskTrack.xcodeproj",
+        "identifier": "D2E94B2330B7995800CDB69A",
+        "name": "TaskTrackTests"
+      }
+    }
+  ],
+  "version": 1
+}

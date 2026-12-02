@@ -5,6 +5,8 @@
 //  Created by Norman Sánchez on 01/12/26.
 //
 
+import Domain
+import Shared
 import SwiftUI
 
 /// Form to create or edit a project: name, color and emoji chips.

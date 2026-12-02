@@ -5,6 +5,7 @@
 //  Created by Norman Sánchez on 01/12/26.
 //
 
+import Domain
 import SwiftUI
 
 /// Task rows that open the task form, with swipe-to-delete.

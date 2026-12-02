@@ -7,9 +7,11 @@
 
 import Foundation
 import Testing
+import TestSupport
 @testable import TaskTrack
 
 @MainActor
+@Suite("Pomodoro view model", .tags(.presentation, .viewModel, .pomodoro))
 struct PomodoroViewModelTests {
     private let clock = FakeClock()
 
@@ -18,7 +20,8 @@ struct PomodoroViewModelTests {
         return PomodoroViewModel(now: { clock.date })
     }
 
-    @Test func startsInFocusWithFullDuration() {
+    @Test("Starts in focus with the full duration")
+    func startsInFocusWithFullDuration() {
         let viewModel = makeViewModel()
         #expect(viewModel.phase == .focus)
         #expect(viewModel.remaining == PomodoroPhase.focus.duration)
@@ -26,7 +29,8 @@ struct PomodoroViewModelTests {
         #expect(!viewModel.isRunning)
     }
 
-    @Test func remainingFollowsTheClock() {
+    @Test("Remaining time follows the clock")
+    func remainingFollowsTheClock() {
         let viewModel = makeViewModel()
         viewModel.start()
         clock.advance(by: 60)
@@ -34,7 +38,8 @@ struct PomodoroViewModelTests {
         #expect(viewModel.remaining == PomodoroPhase.focus.duration - 60)
     }
 
-    @Test func pauseFreezesRemainingTime() {
+    @Test("Pausing freezes the remaining time")
+    func pauseFreezesRemainingTime() {
         let viewModel = makeViewModel()
         viewModel.start()
         clock.advance(by: 30)
@@ -45,7 +50,8 @@ struct PomodoroViewModelTests {
         #expect(viewModel.remaining == PomodoroPhase.focus.duration - 30)
     }
 
-    @Test func finishingFocusStartsShortBreak() {
+    @Test("Finishing a focus session starts a short break")
+    func finishingFocusStartsShortBreak() {
         let viewModel = makeViewModel()
         viewModel.start()
         clock.advance(by: PomodoroPhase.focus.duration)
@@ -55,7 +61,8 @@ struct PomodoroViewModelTests {
         #expect(!viewModel.isRunning)
     }
 
-    @Test func fourthFocusSessionStartsLongBreak() {
+    @Test("The fourth focus session starts a long break")
+    func fourthFocusSessionStartsLongBreak() {
         let viewModel = makeViewModel()
         for _ in 0..<3 {
             viewModel.skip()
@@ -67,7 +74,8 @@ struct PomodoroViewModelTests {
         #expect(viewModel.sessionInCycle == 0)
     }
 
-    @Test func resetRestoresPhaseDuration() {
+    @Test("Reset restores the phase duration")
+    func resetRestoresPhaseDuration() {
         let viewModel = makeViewModel()
         viewModel.start()
         clock.advance(by: 90)

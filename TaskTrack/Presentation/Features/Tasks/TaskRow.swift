@@ -5,6 +5,8 @@
 //  Created by Norman Sánchez on 01/12/26.
 //
 
+import Domain
+import Shared
 import SwiftUI
 
 /// One task: status icon tinted with the project color, title, due date and status.
