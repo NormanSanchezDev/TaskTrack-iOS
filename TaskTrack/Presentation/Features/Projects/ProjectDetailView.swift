@@ -7,9 +7,7 @@
 
 import SwiftUI
 
-/**
- * Tasks of one project, with shortcuts to edit the project and add a task to it.
- */
+/// Tasks of one project, with shortcuts to edit the project and add a task to it.
 struct ProjectDetailView: View {
     @Environment(AppRouter.self) private var router
     @Environment(\.ttThemeApp) private var theme

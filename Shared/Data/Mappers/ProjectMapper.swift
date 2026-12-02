@@ -1,8 +1,5 @@
 import Foundation
 
-/**
- * Converts between `ProjectEntity` and the `Project` domain model.
- */
 enum ProjectMapper {
     static func toDomain(_ entity: ProjectEntity) -> Project {
         Project(

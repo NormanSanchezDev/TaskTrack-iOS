@@ -1,8 +1,6 @@
 import SwiftUI
 
-/**
- * One project: color dot, name and task count.
- */
+/// One project: color dot, name and task count.
 struct ProjectRow: View {
     let summary: ProjectSummary
 

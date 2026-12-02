@@ -1,8 +1,5 @@
 import Foundation
 
-/**
- * State for creating or editing a project.
- */
 @Observable
 final class ProjectFormViewModel {
     var name = ""
@@ -30,9 +27,7 @@ final class ProjectFormViewModel {
         self.saveProject = saveProject
     }
 
-    /**
-     * Loads once so returning from the color picker keeps edits.
-     */
+    /// Loads once so returning from the color picker keeps edits.
     func load() async {
         guard !hasLoaded, let projectID else { return }
         hasLoaded = true

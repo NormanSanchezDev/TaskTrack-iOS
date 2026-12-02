@@ -1,9 +1,7 @@
 import Foundation
 import SwiftData
 
-/**
- * SwiftData storage model for a project. Deleting it cascades to its tasks.
- */
+/// SwiftData storage model for a project. Deleting it cascades to its tasks.
 @Model
 final class ProjectEntity {
     @Attribute(.unique) var id: UUID

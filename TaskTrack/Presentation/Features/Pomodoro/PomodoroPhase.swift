@@ -7,9 +7,6 @@
 
 import Foundation
 
-/**
- * One stage of the Pomodoro cycle and its length.
- */
 enum PomodoroPhase: Equatable {
     case focus
     case shortBreak

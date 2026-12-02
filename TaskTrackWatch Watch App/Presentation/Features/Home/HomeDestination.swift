@@ -1,8 +1,6 @@
 import Foundation
 
-/**
- * Tiles shown in the home grid, in display order.
- */
+/// Tiles shown in the home grid, in display order.
 enum HomeDestination: CaseIterable, Identifiable {
     case tasks
     case pomodoro

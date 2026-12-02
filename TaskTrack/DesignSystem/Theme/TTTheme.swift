@@ -7,9 +7,6 @@
 
 import SwiftUI
 
-/**
- * Full set of design tokens for one color scheme.
- */
 nonisolated struct TTTheme: Sendable {
     let colors: TTColors
     let typography: TTTypography

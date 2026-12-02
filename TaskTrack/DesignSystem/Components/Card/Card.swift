@@ -7,9 +7,6 @@
 
 import SwiftUI
 
-/**
- * Content shown by a `CardView`.
- */
 public struct CardModel {
 
     var title: LocalizedStringKey
@@ -36,9 +33,7 @@ public struct CardModel {
     }
 }
 
-/**
- * Card with a themed Liquid Glass surface, a title and a supporting body text.
- */
+/// Card with a themed Liquid Glass surface, a title and a supporting body text.
 public struct CardView: View {
 
     @Environment(\.ttThemeApp) private var theme
@@ -79,9 +74,7 @@ public struct CardView: View {
     }
 }
 
-/**
- * Preview screen with shapes behind the cards so the glass refraction is visible.
- */
+/// Preview screen with shapes behind the cards so the glass refraction is visible.
 private struct CardPreviewScreen: View {
 
     @Environment(\.ttThemeApp) private var theme

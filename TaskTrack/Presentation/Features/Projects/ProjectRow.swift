@@ -7,9 +7,7 @@
 
 import SwiftUI
 
-/**
- * One project: emoji on a tinted badge, name and task count.
- */
+/// One project: emoji on a tinted badge, name and task count.
 struct ProjectRow: View {
     let summary: ProjectSummary
 

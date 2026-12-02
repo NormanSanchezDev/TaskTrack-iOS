@@ -1,13 +1,14 @@
 import Foundation
 
-/**
- * Returns the default "Inbox" project, creating it on first launch.
- */
+/// Returns the default "Inbox" project, creating it on first launch.
 struct EnsureDefaultProjectUseCase {
     static let defaultName = "Inbox"
 
     let repository: any ProjectRepository
 
+    /// Returns the Inbox project, creating and saving it if it doesn't exist yet.
+    ///
+    /// - Returns: The default project.
     @discardableResult
     func callAsFunction() async throws -> Project {
         if let existing = try await repository.fetchDefault() {

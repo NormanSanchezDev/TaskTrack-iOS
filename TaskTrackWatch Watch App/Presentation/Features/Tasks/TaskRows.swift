@@ -1,8 +1,6 @@
 import SwiftUI
 
-/**
- * Tappable task rows with swipe-to-delete, shared by the task list and project detail.
- */
+/// Tappable task rows with swipe-to-delete, shared by the task list and project detail.
 struct TaskRows: View {
     let tasks: [TaskItem]
     let project: (TaskItem) -> Project?

@@ -7,9 +7,6 @@
 
 import Foundation
 
-/**
- * State for the list of all tasks.
- */
 @Observable
 final class TaskListViewModel {
     private(set) var tasks: [TaskItem] = []

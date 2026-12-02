@@ -7,9 +7,7 @@
 
 import SwiftUI
 
-/**
- * Grayscale palette that backs every semantic color of the app.
- */
+/// Grayscale palette that backs every semantic color of the app.
 nonisolated enum TTGrayScale {
     static let white = Color(white: 1.00)
     static let gray50 = Color(white: 0.97)
@@ -25,9 +23,6 @@ nonisolated enum TTGrayScale {
     static let black = Color(white: 0.00)
 }
 
-/**
- * Semantic colors resolved for a single color scheme.
- */
 nonisolated struct TTColors: Sendable {
     let primary: Color
     let onPrimary: Color

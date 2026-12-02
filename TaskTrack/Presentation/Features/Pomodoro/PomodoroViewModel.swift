@@ -7,11 +7,9 @@
 
 import Foundation
 
-/**
- * Pomodoro timer state.
- * Remaining time is measured against an end date, so it stays right
- * even when the app is suspended between ticks.
- */
+/// Pomodoro timer state.
+/// Remaining time is measured against an end date, so it stays right
+/// even when the app is suspended between ticks.
 @Observable
 final class PomodoroViewModel {
     private(set) var phase: PomodoroPhase = .focus
@@ -19,6 +17,7 @@ final class PomodoroViewModel {
     private(set) var isRunning = false
     private(set) var completedFocusSessions = 0
 
+    /// Elapsed fraction of the current phase, from `0` to `1`.
     var progress: Double {
         1 - remaining / phase.duration
     }
@@ -31,10 +30,12 @@ final class PomodoroViewModel {
     private var endDate: Date?
     private var ticker: Task<Void, Never>?
 
+    /// - Parameter now: The clock used to measure time. Tests pass a fake clock.
     init(now: @escaping () -> Date = Date.init) {
         self.now = now
     }
 
+    /// Starts or resumes the countdown of the current phase.
     func start() {
         guard !isRunning else { return }
         endDate = now().addingTimeInterval(remaining)
@@ -42,17 +43,22 @@ final class PomodoroViewModel {
         startTicking()
     }
 
+    /// Stops the countdown and keeps the remaining time.
     func pause() {
         guard isRunning else { return }
         tick()
         stopTicking()
     }
 
+    /// Stops the countdown and restores the full duration of the current phase.
     func reset() {
         stopTicking()
         remaining = phase.duration
     }
 
+    /// Ends the current phase now and moves to the next one.
+    ///
+    /// If the timer was running, the next phase starts right away.
     func skip() {
         let wasRunning = isRunning
         stopTicking()
@@ -60,9 +66,7 @@ final class PomodoroViewModel {
         if wasRunning { start() }
     }
 
-    /**
-     * Recomputes the remaining time and moves to the next phase when it reaches zero.
-     */
+    /// Recomputes the remaining time and moves to the next phase when it reaches zero.
     func tick() {
         guard isRunning, let endDate else { return }
         remaining = max(0, endDate.timeIntervalSince(now()))

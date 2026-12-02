@@ -1,8 +1,5 @@
 import Foundation
 
-/**
- * Domain representation of a project that groups tasks.
- */
 struct Project: Identifiable, Equatable, Hashable, Sendable {
     let id: UUID
     var name: String

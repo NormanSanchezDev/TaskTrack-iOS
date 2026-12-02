@@ -1,9 +1,7 @@
 import SwiftUI
 
-/**
- * Form row that shows the due date and opens the two-step picker.
- * The picker starts on the current value and only writes back on Done.
- */
+/// Form row that shows the due date and opens the two-step picker.
+/// The picker starts on the current value and only writes back on Done.
 struct DueDateField: View {
     @Binding var selection: Date
 

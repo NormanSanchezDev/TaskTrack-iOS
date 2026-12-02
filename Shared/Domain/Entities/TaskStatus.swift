@@ -1,8 +1,5 @@
 import Foundation
 
-/**
- * Workflow state of a task.
- */
 enum TaskStatus: String, CaseIterable, Identifiable, Sendable {
     case backlog
     case todo

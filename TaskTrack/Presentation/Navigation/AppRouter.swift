@@ -7,10 +7,8 @@
 
 import SwiftUI
 
-/**
- * Owns the navigation path. Injected with `.environment(router)`
- * and read in screens with `@Environment(AppRouter.self)`.
- */
+/// Owns the navigation path. Injected with `.environment(router)`
+/// and read in screens with `@Environment(AppRouter.self)`.
 @Observable
 final class AppRouter {
     var path: [AppRoute] = []

@@ -1,9 +1,7 @@
 import SwiftUI
 
-/**
- * One wheel column of numbers driven by the Digital Crown.
- * The label appears above the column while it has focus.
- */
+/// One wheel column of numbers driven by the Digital Crown.
+/// The label appears above the column while it has focus.
 struct DueDateWheel: View {
     let title: LocalizedStringKey
     let values: [Int]

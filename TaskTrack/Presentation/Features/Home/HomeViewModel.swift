@@ -7,9 +7,6 @@
 
 import SwiftUI
 
-/**
- * Builds the home cards and routes each one to its destination.
- */
 @Observable
 final class HomeViewModel {
 

@@ -1,8 +1,6 @@
 import Foundation
 
-/**
- * Builds use cases and view models from `AppDependencies`.
- */
+/// Builds use cases and view models from `AppDependencies`.
 struct ViewModelFactory {
     private let dependencies: AppDependencies
 

@@ -7,9 +7,7 @@
 
 import SwiftUI
 
-/**
- * Applies a Liquid Glass surface tinted with the current theme.
- */
+/// Applies a Liquid Glass surface tinted with the current theme.
 private struct TTGlassModifier<S: Shape>: ViewModifier {
     @Environment(\.ttThemeApp) private var theme
 
@@ -25,9 +23,12 @@ private struct TTGlassModifier<S: Shape>: ViewModifier {
 }
 
 extension View {
-    /**
-     * Wraps the view in a themed Liquid Glass surface clipped to `shape`.
-     */
+    /// Wraps the view in a Liquid Glass surface tinted with the current theme.
+    ///
+    /// - Parameters:
+    ///   - shape: The shape the glass is clipped to.
+    ///   - interactive: Pass `true` so the glass reacts to touches, as on buttons.
+    /// - Returns: The view on a themed glass surface.
     func ttGlass<S: Shape>(in shape: S, interactive: Bool = false) -> some View {
         modifier(TTGlassModifier(shape: shape, isInteractive: interactive))
     }

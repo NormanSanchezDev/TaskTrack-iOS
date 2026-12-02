@@ -1,9 +1,7 @@
 import Foundation
 
-/**
- * Editable copy of a due date split into wheel components.
- * Changes stay here until the user confirms with Done.
- */
+/// Editable copy of a due date split into wheel components.
+/// Changes stay here until the user confirms with Done.
 @Observable
 final class DueDateDraft {
     var day: Int

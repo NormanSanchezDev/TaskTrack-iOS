@@ -1,8 +1,6 @@
 import CoreGraphics
 
-/**
- * Shared sizing for every `TTButton` variant so they always match in width and height.
- */
+/// Shared sizing for every `TTButton` variant so they always match in width and height.
 enum TTButtonMetrics {
     static let minHeight: CGFloat = 44
     static let horizontalPadding: CGFloat = 12

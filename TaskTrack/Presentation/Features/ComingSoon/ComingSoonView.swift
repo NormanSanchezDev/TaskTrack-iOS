@@ -7,9 +7,7 @@
 
 import SwiftUI
 
-/**
- * Placeholder for features that are not built yet.
- */
+/// Placeholder for features that are not built yet.
 struct ComingSoonView: View {
     let title: LocalizedStringKey
     let systemImage: String

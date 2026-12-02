@@ -1,9 +1,6 @@
 import Foundation
 import SwiftData
 
-/**
- * SwiftData storage model for a task.
- */
 @Model
 final class TaskEntity {
     @Attribute(.unique) var id: UUID

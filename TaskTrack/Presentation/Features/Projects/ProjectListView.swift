@@ -7,9 +7,7 @@
 
 import SwiftUI
 
-/**
- * All projects. Swipe to edit or delete; the default project can't be deleted.
- */
+/// All projects. Swipe to edit or delete; the default project can't be deleted.
 struct ProjectListView: View {
     @Environment(AppRouter.self) private var router
     @Environment(\.ttThemeApp) private var theme

@@ -1,8 +1,6 @@
 import Foundation
 
-/**
- * A project together with its number of tasks, for list display.
- */
+/// A project together with its number of tasks, for list display.
 struct ProjectSummary: Identifiable, Equatable {
     let project: Project
     let taskCount: Int

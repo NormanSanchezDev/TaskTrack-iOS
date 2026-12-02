@@ -7,9 +7,7 @@
 
 import SwiftUI
 
-/**
- * Spacing scale on a 4 pt grid.
- */
+/// Spacing scale on a 4 pt grid.
 nonisolated struct TTSpacing: Sendable {
     let xxs: CGFloat
     let xs: CGFloat

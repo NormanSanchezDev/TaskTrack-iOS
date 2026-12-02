@@ -7,9 +7,7 @@
 
 import SwiftUI
 
-/**
- * Shown when the local store can't be opened.
- */
+/// Shown when the local store can't be opened.
 struct StartupErrorView: View {
     let message: String
 

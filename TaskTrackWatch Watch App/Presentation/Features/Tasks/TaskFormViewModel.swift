@@ -1,8 +1,5 @@
 import Foundation
 
-/**
- * State for creating or editing a task.
- */
 @Observable
 final class TaskFormViewModel {
     var title = ""
@@ -48,10 +45,8 @@ final class TaskFormViewModel {
         self.saveTask = saveTask
     }
 
-    /**
-     * Loads once. Pickers push sub-screens on watchOS, so `.task` runs again
-     * when returning and must not reset what the user already entered.
-     */
+    /// Loads once. Pickers push sub-screens on watchOS, so `.task` runs again
+    /// when returning and must not reset what the user already entered.
     func load() async {
         guard !hasLoaded else { return }
         hasLoaded = true

@@ -1,9 +1,6 @@
 import Foundation
 import SwiftData
 
-/**
- * `ProjectRepository` backed by a local SwiftData context.
- */
 final class SwiftDataProjectRepository: ProjectRepository {
     private let context: ModelContext
 

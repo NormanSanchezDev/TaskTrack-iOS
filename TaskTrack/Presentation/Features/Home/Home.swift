@@ -7,9 +7,7 @@
 
 import SwiftUI
 
-/**
- * Home screen: a header card and a two-column grid of feature cards.
- */
+/// Home screen: a header card and a two-column grid of feature cards.
 struct HomeView: View {
 
     @Environment(\.ttThemeApp) private var theme

@@ -7,9 +7,6 @@
 
 import Foundation
 
-/**
- * State for creating or editing a project.
- */
 @Observable
 final class ProjectFormViewModel {
     var name = ""
@@ -37,9 +34,7 @@ final class ProjectFormViewModel {
         self.saveProject = saveProject
     }
 
-    /**
-     * Loads once, so reappearing never resets the user's edits.
-     */
+    /// Loads once, so reappearing never resets the user's edits.
     func load() async {
         guard !hasLoaded, let projectID else { return }
         hasLoaded = true
@@ -56,6 +51,9 @@ final class ProjectFormViewModel {
         }
     }
 
+    /// Saves the project, or shows an error if it can't be saved.
+    ///
+    /// - Returns: `true` when the project was saved, so the view can close the form.
     func save() async -> Bool {
         isSaving = true
         defer { isSaving = false }

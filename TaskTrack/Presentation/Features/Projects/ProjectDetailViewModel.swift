@@ -7,9 +7,6 @@
 
 import Foundation
 
-/**
- * State for one project and its tasks.
- */
 @Observable
 final class ProjectDetailViewModel {
     let projectID: UUID

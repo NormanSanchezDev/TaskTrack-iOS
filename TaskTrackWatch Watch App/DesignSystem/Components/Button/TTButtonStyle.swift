@@ -1,11 +1,9 @@
 import SwiftUI
 
-/**
- * Single style for all `TTButton` variants. Every variant shares the same
- * frame, so filled, outlined and text buttons always have equal width.
- * Filled uses tinted interactive Liquid Glass; outlined uses `strokeBorder`
- * so the line is drawn inside the bounds and never gets clipped.
- */
+/// Single style for all `TTButton` variants. Every variant shares the same
+/// frame, so filled, outlined and text buttons always have equal width.
+/// Filled uses tinted interactive Liquid Glass; outlined uses `strokeBorder`
+/// so the line is drawn inside the bounds and never gets clipped.
 struct TTButtonStyle: ButtonStyle {
     let type: TTButtonType
     let palette: TTPalette

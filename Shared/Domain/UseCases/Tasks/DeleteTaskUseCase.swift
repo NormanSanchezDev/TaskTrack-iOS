@@ -1,8 +1,5 @@
 import Foundation
 
-/**
- * Removes a task.
- */
 struct DeleteTaskUseCase {
     let repository: any TaskRepository
 

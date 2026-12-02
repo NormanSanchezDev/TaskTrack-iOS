@@ -1,8 +1,6 @@
 import SwiftUI
 
-/**
- * Placeholder for features that are not built yet.
- */
+/// Placeholder for features that are not built yet.
 struct ComingSoonView: View {
     let title: String
     let systemImage: String

@@ -1,8 +1,6 @@
 import SwiftUI
 
-/**
- * First step: day, month and year wheels, then Next to pick the time.
- */
+/// First step: day, month and year wheels, then Next to pick the time.
 struct DueDateDayStep: View {
     @Bindable var draft: DueDateDraft
     let onDone: () -> Void

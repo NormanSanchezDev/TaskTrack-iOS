@@ -1,9 +1,6 @@
 import Foundation
 import SwiftData
 
-/**
- * `TaskRepository` backed by a local SwiftData context.
- */
 final class SwiftDataTaskRepository: TaskRepository {
     private let context: ModelContext
 

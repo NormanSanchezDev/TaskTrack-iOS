@@ -11,9 +11,7 @@ extension EnvironmentValues {
     @Entry var ttThemeApp: TTTheme = .light
 }
 
-/**
- * Resolves the theme from the current color scheme and injects it.
- */
+/// Resolves the theme from the current color scheme and injects it.
 private struct TTThemeProvider: ViewModifier {
     @Environment(\.colorScheme) private var colorScheme
 
@@ -23,10 +21,8 @@ private struct TTThemeProvider: ViewModifier {
 }
 
 extension View {
-    /**
-     * Injects `ttThemeApp` so descendants read it with
-     * `@Environment(\.ttThemeApp) private var theme`.
-     */
+    /// Injects `ttThemeApp` so descendants read it with
+    /// `@Environment(\.ttThemeApp) private var theme`.
     func ttThemed() -> some View {
         modifier(TTThemeProvider())
     }

@@ -7,9 +7,6 @@
 
 import SwiftUI
 
-/**
- * Everything the home screen renders.
- */
 struct HomeUIState {
     var isLoading: Bool
     var isNetworkAvailable: Bool

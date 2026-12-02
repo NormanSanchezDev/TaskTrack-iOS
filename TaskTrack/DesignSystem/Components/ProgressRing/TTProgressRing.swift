@@ -7,10 +7,9 @@
 
 import SwiftUI
 
-/**
- * Circular progress indicator: a border-colored track with a primary arc on top.
- */
+/// Circular progress indicator: a border-colored track with a primary arc on top.
 struct TTProgressRing: View {
+    /// Completed fraction, from `0` to `1`. Values outside that range are clamped.
     let progress: Double
 
     @Environment(\.ttThemeApp) private var theme

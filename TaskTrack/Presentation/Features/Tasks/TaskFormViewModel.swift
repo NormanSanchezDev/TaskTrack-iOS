@@ -7,9 +7,6 @@
 
 import Foundation
 
-/**
- * State for creating or editing a task.
- */
 @Observable
 final class TaskFormViewModel {
     var title = ""
@@ -55,9 +52,7 @@ final class TaskFormViewModel {
         self.saveTask = saveTask
     }
 
-    /**
-     * Loads once, so reappearing never resets what the user already entered.
-     */
+    /// Loads once, so reappearing never resets what the user already entered.
     func load() async {
         guard !hasLoaded else { return }
         hasLoaded = true
@@ -74,6 +69,9 @@ final class TaskFormViewModel {
         }
     }
 
+    /// Saves the task, or shows an error if it can't be saved.
+    ///
+    /// - Returns: `true` when the task was saved, so the view can close the form.
     func save() async -> Bool {
         guard let projectID else { return false }
         isSaving = true

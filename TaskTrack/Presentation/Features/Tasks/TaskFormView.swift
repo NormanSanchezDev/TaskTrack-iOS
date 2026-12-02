@@ -7,9 +7,6 @@
 
 import SwiftUI
 
-/**
- * Form to create or edit a task.
- */
 struct TaskFormView: View {
     @Environment(AppRouter.self) private var router
     @Environment(\.ttThemeApp) private var theme

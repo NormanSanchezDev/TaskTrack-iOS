@@ -7,9 +7,7 @@
 
 import SwiftUI
 
-/**
- * Corner radii and continuous rounded shapes used across the app.
- */
+/// Corner radii and continuous rounded shapes used across the app.
 nonisolated struct TTShapes: Sendable {
     let radiusSmall: CGFloat
     let radiusMedium: CGFloat

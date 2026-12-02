@@ -1,9 +1,7 @@
 import Foundation
 import SwiftData
 
-/**
- * Composition root. Owns the SwiftData container and the repositories.
- */
+/// Composition root. Owns the SwiftData container and the repositories.
 final class AppDependencies {
     let container: ModelContainer
     let taskRepository: any TaskRepository

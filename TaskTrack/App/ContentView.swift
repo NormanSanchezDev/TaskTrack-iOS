@@ -7,10 +7,8 @@
 
 import SwiftUI
 
-/**
- * Root navigation stack. Maps every `AppRoute` to its screen.
- * Keeps one Pomodoro view model alive so the timer survives navigation.
- */
+/// Root navigation stack. Maps every `AppRoute` to its screen.
+/// Keeps one Pomodoro view model alive so the timer survives navigation.
 struct ContentView: View {
     let factory: ViewModelFactory
 

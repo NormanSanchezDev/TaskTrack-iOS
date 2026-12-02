@@ -78,9 +78,7 @@ struct PomodoroViewModelTests {
     }
 }
 
-/**
- * Manually advanced clock so timer tests don't wait in real time.
- */
+/// Manually advanced clock so timer tests don't wait in real time.
 private final class FakeClock {
     private(set) var date = Date(timeIntervalSinceReferenceDate: 0)
 

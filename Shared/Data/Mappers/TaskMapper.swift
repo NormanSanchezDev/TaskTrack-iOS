@@ -1,10 +1,8 @@
 import Foundation
 
-/**
- * Converts between `TaskEntity` and the `TaskItem` domain model.
- * Returns `nil` for orphan entities without a project.
- */
 enum TaskMapper {
+    /// - Parameter entity: The stored task.
+    /// - Returns: The domain task, or `nil` if the entity has no project.
     static func toDomain(_ entity: TaskEntity) -> TaskItem? {
         guard let projectID = entity.project?.id else { return nil }
         return TaskItem(

@@ -1,8 +1,6 @@
 import Foundation
 
-/**
- * State for the list of projects, including delete confirmation.
- */
+/// State for the list of projects, including delete confirmation.
 @Observable
 final class ProjectListViewModel {
     private(set) var summaries: [ProjectSummary] = []

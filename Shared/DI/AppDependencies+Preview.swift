@@ -2,9 +2,7 @@ import Foundation
 import SwiftData
 
 extension AppDependencies {
-    /**
-     * In-memory dependencies seeded with sample data, for previews only.
-     */
+    /// In-memory dependencies seeded with sample data, for previews only.
     static func preview() -> AppDependencies {
         do {
             let container = try PersistenceController.makeContainer(inMemory: true)

@@ -7,9 +7,7 @@
 
 import SwiftUI
 
-/**
- * Type scale built on the system font so it follows Dynamic Type.
- */
+/// Type scale built on the system font so it follows Dynamic Type.
 nonisolated struct TTTypography: Sendable {
     let largeTitle: Font
     let title: Font

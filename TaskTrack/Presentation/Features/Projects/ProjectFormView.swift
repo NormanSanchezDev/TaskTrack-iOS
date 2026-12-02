@@ -7,9 +7,7 @@
 
 import SwiftUI
 
-/**
- * Form to create or edit a project: name, color and emoji chips.
- */
+/// Form to create or edit a project: name, color and emoji chips.
 struct ProjectFormView: View {
     @Environment(AppRouter.self) private var router
     @Environment(\.ttThemeApp) private var theme

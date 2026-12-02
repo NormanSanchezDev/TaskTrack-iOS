@@ -7,9 +7,7 @@
 
 import SwiftUI
 
-/**
- * Every task across projects, sorted by due date.
- */
+/// Every task across projects, sorted by due date.
 struct TaskListView: View {
     @Environment(AppRouter.self) private var router
     @Environment(\.ttThemeApp) private var theme

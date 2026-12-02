@@ -1,8 +1,5 @@
 import SwiftUI
 
-/**
- * Color tokens for one appearance (light or dark).
- */
 public struct TTPalette: Sendable {
     public var primary: Color
     public var onPrimary: Color
@@ -28,9 +25,6 @@ public struct TTPalette: Sendable {
     }
 }
 
-/**
- * Font and weight pair used by a text type.
- */
 public struct TTTextStyle: Sendable {
     public var font: Font
     public var weight: Font.Weight
@@ -41,9 +35,6 @@ public struct TTTextStyle: Sendable {
     }
 }
 
-/**
- * Typography tokens, one per `TTTextType`.
- */
 public struct TTTypography: Sendable {
     public var title: TTTextStyle
     public var description: TTTextStyle
@@ -67,10 +58,8 @@ public struct TTTypography: Sendable {
     }
 }
 
-/**
- * Design system theme injected through the environment as `\.ttTheme`.
- * Components resolve the palette with the current `colorScheme`.
- */
+/// Design system theme injected through the environment as `\.ttTheme`.
+/// Components resolve the palette with the current `colorScheme`.
 public struct TTTheme: Sendable {
     public var light: TTPalette
     public var dark: TTPalette
@@ -119,9 +108,7 @@ public extension EnvironmentValues {
 }
 
 public extension View {
-    /**
-     * Injects a custom theme into this view hierarchy.
-     */
+    /// Injects a custom theme into this view hierarchy.
     func ttTheme(_ theme: TTTheme) -> some View {
         environment(\.ttTheme, theme)
     }

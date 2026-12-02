@@ -81,9 +81,6 @@ Plantilla de ViewModel:
 ```swift
 import Foundation
 
-/**
- * State for the list of tasks.
- */
 @Observable
 final class TaskListViewModel {
     private(set) var tasks: [TaskItem] = []
@@ -171,17 +168,33 @@ Si falta un token, añadirlo en `DesignSystem/Foundation/` y en `TTTheme` para l
 
 ## Estilo de código
 
-- Nunca escribir comentarios `//` ni `/* */`.
-- Nunca escribir documentación de una línea (`/** Resumen. */`).
-- Documentar solo con comentario multilínea sobre la declaración:
+### Documentación (SwiftDoc)
+
+Esta regla anula la de `~/.claude/CLAUDE.md` sobre `/** */`, que es estilo KDoc de Android.
+
+- Documentar solo con SwiftDoc: `///` en la línea anterior a la declaración, con Markdown.
+- Prohibido: `/** */`, `/* */` y comentarios `//` dentro del código.
+- Documentar solo lo que aporta información que el nombre y la firma no dan: reglas de negocio, efectos secundarios, errores, valores límite, por qué de una decisión.
+- No documentar lo obvio. `/// State for the list of tasks.` sobre `TaskListViewModel` sobra; mejor sin comentario.
+- Primera línea: resumen de una frase. Si hace falta más, línea `///` vacía y luego la discusión.
+- Funciones con parámetros, retorno o errores no evidentes usan los campos de Apple:
 
 ```swift
-/**
- * Summary of the declaration.
- */
+/// Trims the task title and saves the task.
+///
+/// - Parameter task: The task to insert, or to update when its identifier already exists.
+/// - Returns: `true` when the task was saved.
+/// - Throws: ``DomainError/emptyName`` if the trimmed title is empty.
 ```
 
-- Conservar siempre la cabecera de archivo generada por Xcode.
+- Con varios parámetros, usar `- Parameters:` y una línea `- nombre: descripción` por parámetro.
+- Enlazar símbolos con doble acento grave: ``` ``TaskItem`` ```, ``` ``DomainError/projectNotFound`` ```.
+- Código en línea con un acento grave: `` `nil` ``, `` `true` ``.
+- Los tests no se documentan, salvo fakes o ayudas con comportamiento no obvio.
+
+### General
+
+- Conservar siempre la cabecera de archivo generada por Xcode. Es la única excepción a la regla de `//`.
 - Preferir nombres claros y funciones privadas pequeñas a comentarios.
 - Identificadores en inglés. Textos de UI con `LocalizedStringKey`.
 
@@ -190,4 +203,4 @@ Si falta un token, añadirlo en `DesignSystem/Foundation/` y en `TTTheme` para l
 1. Compilar el scheme afectado (`TaskTrack` o `TaskTrackWatch Watch App`).
 2. Ejecutar los tests del target si se tocó `Domain/`, `Data/` o un ViewModel.
 3. Ejecutar `graphify update .` si cambió la estructura de archivos.
-4. Revisar con `rtk git diff` que no hay comentarios `//` ni colores literales.
+4. Revisar con `rtk git diff` que no hay comentarios `//`, `/** */` ni colores literales, y que la documentación usa `///`.

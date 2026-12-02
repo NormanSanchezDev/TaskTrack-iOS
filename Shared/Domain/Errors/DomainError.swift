@@ -1,8 +1,6 @@
 import Foundation
 
-/**
- * Business rule violations raised by use cases.
- */
+/// Business rule violations raised by use cases.
 enum DomainError: LocalizedError, Equatable {
     case emptyName
     case projectNotFound

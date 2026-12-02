@@ -1,8 +1,6 @@
 import SwiftUI
 
-/**
- * One task: status icon tinted with the project color, title and due date.
- */
+/// One task: status icon tinted with the project color, title and due date.
 struct TaskRow: View {
     let task: TaskItem
     let project: Project?

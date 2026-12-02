@@ -7,9 +7,7 @@
 
 import Foundation
 
-/**
- * State for the list of projects, including delete confirmation.
- */
+/// State for the list of projects, including delete confirmation.
 @Observable
 final class ProjectListViewModel {
     private(set) var summaries: [ProjectSummary] = []
@@ -49,11 +47,15 @@ final class ProjectListViewModel {
         }
     }
 
+    /// Asks the user to confirm before deleting a project and its tasks.
+    ///
+    /// - Parameter summary: The project to delete after confirmation.
     func requestDeletion(of summary: ProjectSummary) {
         pendingDeletion = summary
         isConfirmingDeletion = true
     }
 
+    /// Deletes the project passed to ``requestDeletion(of:)``.
     func confirmDeletion() async {
         guard let pendingDeletion else { return }
         self.pendingDeletion = nil

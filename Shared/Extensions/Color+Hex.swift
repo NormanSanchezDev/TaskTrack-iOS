@@ -1,9 +1,10 @@
 import SwiftUI
 
 public extension Color {
-    /**
-     * Creates a color from a `#RRGGBB` string. Invalid input falls back to black.
-     */
+    /// Creates a color from a hexadecimal RGB string.
+    ///
+    /// - Parameter hex: A color in `#RRGGBB` format. The `#` is optional.
+    ///   Invalid input produces black.
     init(hex: String) {
         let digits = hex.trimmingCharacters(in: CharacterSet(charactersIn: "#"))
         let value = UInt64(digits, radix: 16) ?? 0

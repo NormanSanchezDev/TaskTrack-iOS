@@ -1,8 +1,6 @@
 import SwiftUI
 
-/**
- * Square Liquid Glass tile with an icon above its title.
- */
+/// Square Liquid Glass tile with an icon above its title.
 struct HomeTile: View {
     let destination: HomeDestination
     let action: () -> Void

@@ -1,8 +1,6 @@
 import SwiftUI
 
-/**
- * Second step: hour, minute and second wheels, then Done to confirm.
- */
+/// Second step: hour, minute and second wheels, then Done to confirm.
 struct DueDateTimeStep: View {
     @Bindable var draft: DueDateDraft
     let onDone: () -> Void

@@ -1,8 +1,6 @@
 import Foundation
 
-/**
- * Domain representation of a task. Every task belongs to a project.
- */
+/// Domain representation of a task. Every task belongs to a project.
 struct TaskItem: Identifiable, Equatable, Sendable {
     let id: UUID
     var title: String

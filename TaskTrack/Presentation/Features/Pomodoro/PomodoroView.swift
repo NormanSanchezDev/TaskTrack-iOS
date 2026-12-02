@@ -7,9 +7,7 @@
 
 import SwiftUI
 
-/**
- * Pomodoro timer: progress ring, remaining time, session dots and controls.
- */
+/// Pomodoro timer: progress ring, remaining time, session dots and controls.
 struct PomodoroView: View {
     let viewModel: PomodoroViewModel
 

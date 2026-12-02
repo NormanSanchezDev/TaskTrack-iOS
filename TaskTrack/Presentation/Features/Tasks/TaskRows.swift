@@ -7,10 +7,8 @@
 
 import SwiftUI
 
-/**
- * Task rows that open the task form, with swipe-to-delete.
- * Shared by the task list and the project detail.
- */
+/// Task rows that open the task form, with swipe-to-delete.
+/// Shared by the task list and the project detail.
 struct TaskRows: View {
     let tasks: [TaskItem]
     let project: (TaskItem) -> Project?

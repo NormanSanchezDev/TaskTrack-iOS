@@ -1,8 +1,6 @@
 import Foundation
 
-/**
- * Fixed palette of hex colors a project can use, with display names.
- */
+/// Fixed palette of hex colors a project can use, with display names.
 enum ProjectColor {
     static let all: [String] = ["#0A6CF2", "#34C759", "#FF9500", "#FF2D55", "#AF52DE", "#5AC8FA"]
 
