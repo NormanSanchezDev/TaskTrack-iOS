@@ -4,10 +4,75 @@
     "" : {
 
     },
+    "%@ %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@"
+          }
+        }
+      }
+    },
     "%lld Notes" : {
 
     },
+    "%lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Add project" : {
+
+    },
+    "Add task" : {
+
+    },
+    "Assign to" : {
+
+    },
+    "Color" : {
+
+    },
+    "Coming Soon" : {
+
+    },
+    "Completed sessions" : {
+
+    },
+    "Couldn't save" : {
+
+    },
+    "Delete" : {
+
+    },
+    "Delete %@" : {
+
+    },
+    "Delete project?" : {
+
+    },
     "Diseño" : {
+
+    },
+    "Due date" : {
+
+    },
+    "Edit" : {
+
+    },
+    "Edit project" : {
+
+    },
+    "Edit task" : {
+
+    },
+    "Emoji" : {
 
     },
     "home_body_card" : {
@@ -120,19 +185,91 @@
         }
       }
     },
+    "Its %lld tasks will be deleted too." : {
+
+    },
+    "New project" : {
+
+    },
+    "New task" : {
+
+    },
+    "No tasks" : {
+
+    },
+    "No tasks yet" : {
+
+    },
     "Notes" : {
+
+    },
+    "Pause" : {
+
+    },
+    "Pomodoro" : {
 
     },
     "Probar el selector de fecha" : {
 
     },
+    "Project" : {
+
+    },
+    "Project name" : {
+
+    },
+    "Projects" : {
+
+    },
+    "Reset" : {
+
+    },
     "Revisar componentes del Design System" : {
+
+    },
+    "Save" : {
 
     },
     "Select a Note" : {
 
     },
+    "Settings" : {
+
+    },
     "Share Note" : {
+
+    },
+    "Skip" : {
+
+    },
+    "Something went wrong" : {
+
+    },
+    "Start" : {
+
+    },
+    "Status" : {
+
+    },
+    "Storage unavailable" : {
+
+    },
+    "Tap + to add one" : {
+
+    },
+    "Task name" : {
+
+    },
+    "Tasks" : {
+
+    },
+    "TaskTrack" : {
+
+    },
+    "This feature is on its way." : {
+
+    },
+    "Update" : {
 
     },
     "Watch" : {

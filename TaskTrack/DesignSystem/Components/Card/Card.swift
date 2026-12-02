@@ -50,27 +50,32 @@ public struct CardView: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: theme.spacing.xs) {
-            HStack {
-                if model.leadingIcon != nil {
-                    Image(systemName: model.leadingIcon!)
+        Button(action: model.action) {
+            content
+        }
+        .buttonStyle(.plain)
+        .ttGlass(in: theme.shapes.large, interactive: true)
+    }
+
+    private var content: some View {
+        VStack(alignment: .leading, spacing: theme.spacing.md) {
+            HStack(spacing: theme.spacing.sm) {
+                if let leadingIcon = model.leadingIcon {
+                    Image(systemName: leadingIcon)
+                        .foregroundStyle(theme.colors.primary)
+                        .accessibilityHidden(true)
                 }
                 Text(model.title)
                     .font(theme.typography.headline)
                     .foregroundStyle(theme.colors.textPrimary)
             }
-            .padding(.bottom, 12)
             Text(model.body)
                 .font(theme.typography.subheadline)
                 .foregroundStyle(theme.colors.textSecondary)
         }
-        .frame(maxWidth: .infinity, minHeight: 100, alignment: .leading)
-        
+        .frame(maxWidth: .infinity, minHeight: theme.spacing.xxxl * 2, alignment: .topLeading)
         .padding(theme.spacing.lg)
-        .ttGlass(in: theme.shapes.large)
-        .onTapGesture {
-            model.action()
-        }
+        .contentShape(theme.shapes.large)
     }
 }
 

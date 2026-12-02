@@ -7,7 +7,10 @@
 
 import SwiftUI
 
-public struct HomeUIState {
+/**
+ * Everything the home screen renders.
+ */
+struct HomeUIState {
     var isLoading: Bool
     var isNetworkAvailable: Bool
     var headerTitle: CardModel

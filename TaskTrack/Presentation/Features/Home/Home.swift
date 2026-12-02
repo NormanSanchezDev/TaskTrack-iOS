@@ -7,31 +7,46 @@
 
 import SwiftUI
 
-public struct HomeView: View {
-    
+/**
+ * Home screen: a header card and a two-column grid of feature cards.
+ */
+struct HomeView: View {
+
     @Environment(\.ttThemeApp) private var theme
     @State private var viewModel: HomeViewModel
-    
-    public init(viewModel: HomeViewModel) {
+
+    init(viewModel: HomeViewModel) {
         _viewModel = State(initialValue: viewModel)
     }
-    
-    public var body: some View {
-        VStack(alignment: .leading) {
-            CardView(model: viewModel.uiState.headerTitle)
-            HStack {
-                CardView(model: viewModel.uiState.options[0])
-                CardView(model: viewModel.uiState.options[1])
-            }
-            HStack {
-                CardView(model: viewModel.uiState.options[2])
-                CardView(model: viewModel.uiState.options[3])
-            }
-        }.padding(.horizontal, 20)
 
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: theme.spacing.lg) {
+                CardView(model: viewModel.uiState.headerTitle)
+                LazyVGrid(columns: columns, spacing: theme.spacing.md) {
+                    ForEach(viewModel.uiState.options.indices, id: \.self) { index in
+                        CardView(model: viewModel.uiState.options[index])
+                    }
+                }
+            }
+            .padding(.horizontal, theme.spacing.xl)
+            .padding(.vertical, theme.spacing.lg)
+        }
+        .background(theme.colors.background)
+        .navigationTitle("TaskTrack")
+    }
+
+    private var columns: [GridItem] {
+        [
+            GridItem(.flexible(), spacing: theme.spacing.md),
+            GridItem(.flexible(), spacing: theme.spacing.md)
+        ]
     }
 }
 
 #Preview {
-    HomeView(viewModel: HomeViewModel())
+    NavigationStack {
+        HomeView(viewModel: HomeViewModel(navigate: { _ in }))
+    }
+    .ttThemed()
 }
