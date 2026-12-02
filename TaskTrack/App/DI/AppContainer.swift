@@ -16,6 +16,7 @@ import SwiftData
 final class AppContainer {
     private let taskRepository: any TaskRepository
     private let projectRepository: any ProjectRepository
+    private let milestoneRepository: any MilestoneRepository
     private let pomodoroRepository: any PomodoroRepository
     private let pomodoroNotifications: any PomodoroNotificationScheduling
     private let pomodoroLiveActivity: any PomodoroLiveActivityControlling
@@ -29,7 +30,11 @@ final class AppContainer {
     private(set) lazy var fetchTask: any FetchTaskUseCase =
         DefaultFetchTaskUseCase(repository: taskRepository)
     private(set) lazy var saveTask: any SaveTaskUseCase =
-        DefaultSaveTaskUseCase(taskRepository: taskRepository, projectRepository: projectRepository)
+        DefaultSaveTaskUseCase(
+            taskRepository: taskRepository,
+            projectRepository: projectRepository,
+            milestoneRepository: milestoneRepository
+        )
     private(set) lazy var deleteTask: any DeleteTaskUseCase =
         DefaultDeleteTaskUseCase(repository: taskRepository)
     private(set) lazy var fetchProjects: any FetchProjectsUseCase =
@@ -39,11 +44,22 @@ final class AppContainer {
     private(set) lazy var countProjectTasks: any CountProjectTasksUseCase =
         DefaultCountProjectTasksUseCase(repository: taskRepository)
     private(set) lazy var saveProject: any SaveProjectUseCase =
-        DefaultSaveProjectUseCase(repository: projectRepository)
+        DefaultSaveProjectUseCase(repository: projectRepository, now: now)
     private(set) lazy var deleteProject: any DeleteProjectUseCase =
         DefaultDeleteProjectUseCase(repository: projectRepository)
     private(set) lazy var ensureDefaultProject: any EnsureDefaultProjectUseCase =
         DefaultEnsureDefaultProjectUseCase(repository: projectRepository)
+    private(set) lazy var fetchMilestones: any FetchMilestonesUseCase =
+        DefaultFetchMilestonesUseCase(repository: milestoneRepository)
+    private(set) lazy var saveMilestones: any SaveMilestonesUseCase =
+        DefaultSaveMilestonesUseCase(milestoneRepository: milestoneRepository, projectRepository: projectRepository, now: now)
+    private(set) lazy var deleteMilestone: any DeleteMilestoneUseCase =
+        DefaultDeleteMilestoneUseCase(repository: milestoneRepository)
+    private(set) lazy var fetchProjectStatistics: any FetchProjectStatisticsUseCase = DefaultFetchProjectStatisticsUseCase(
+        taskRepository: taskRepository,
+        milestoneRepository: milestoneRepository,
+        pomodoroRepository: pomodoroRepository
+    )
     private(set) lazy var startPomodoro: any StartPomodoroUseCase = DefaultStartPomodoroUseCase(
         repository: pomodoroRepository,
         notifications: pomodoroNotifications,
@@ -89,12 +105,11 @@ final class AppContainer {
         projectRepository: projectRepository,
         now: now
     )
-    private(set) lazy var fetchFocusStatistics: any FetchFocusStatisticsUseCase =
-        DefaultFetchFocusStatisticsUseCase(repository: pomodoroRepository)
 
     init(
         taskRepository: any TaskRepository,
         projectRepository: any ProjectRepository,
+        milestoneRepository: any MilestoneRepository,
         pomodoroRepository: any PomodoroRepository,
         notifications: any PomodoroNotificationScheduling = NoOpPomodoroNotificationScheduler(),
         liveActivity: any PomodoroLiveActivityControlling = NoOpPomodoroLiveActivityController(),
@@ -103,6 +118,7 @@ final class AppContainer {
     ) {
         self.taskRepository = taskRepository
         self.projectRepository = projectRepository
+        self.milestoneRepository = milestoneRepository
         self.pomodoroRepository = pomodoroRepository
         pomodoroNotifications = notifications
         pomodoroLiveActivity = liveActivity
@@ -119,6 +135,7 @@ final class AppContainer {
     ) {
         taskRepository = SwiftDataTaskRepository(context: modelContainer.mainContext)
         projectRepository = SwiftDataProjectRepository(context: modelContainer.mainContext)
+        milestoneRepository = SwiftDataMilestoneRepository(context: modelContainer.mainContext)
         pomodoroRepository = SwiftDataPomodoroRepository(context: modelContainer.mainContext)
         pomodoroNotifications = notifications
         pomodoroLiveActivity = liveActivity

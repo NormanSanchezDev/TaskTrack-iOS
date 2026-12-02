@@ -4,7 +4,7 @@ aliases: []
 type: moc
 status: active
 created: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-02
 platform: []
 layer: []
 feature: []
@@ -32,6 +32,6 @@ TaskTrack follows **MVVM + Clean Architecture** with six layers. Domain, Data an
 | [[02-Development/01-Architecture/Concurrency\|Concurrency]] | Isolation, Swift 6 mode, what runs where |
 | [[02-Development/01-Architecture/Data-Flow\|Data flow]] | A user action from tap to disk and back |
 
-Related decisions: [[02-Development/05-ADR/ADR-0001 MVVM and Clean Architecture|ADR-0001]], [[02-Development/05-ADR/ADR-0002 Local Swift package for layers|ADR-0002]], [[02-Development/05-ADR/ADR-0003 Manual dependency injection|ADR-0003]].
+Related decisions: [[02-Development/05-ADR/ADR-0001 MVVM and Clean Architecture|ADR-0001]], [[02-Development/05-ADR/ADR-0002 Local Swift package for layers|ADR-0002]], [[02-Development/05-ADR/ADR-0003 Manual dependency injection|ADR-0003]], [[02-Development/05-ADR/ADR-0006 Pomodoro engine with persisted timestamps|ADR-0006]], [[02-Development/05-ADR/ADR-0007 Local-first Live Activity and widget|ADR-0007]].
 
 Back to [[02-Development/_Index|Development]].

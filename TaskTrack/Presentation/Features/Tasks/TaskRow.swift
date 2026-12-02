@@ -9,10 +9,11 @@ import Domain
 import Shared
 import SwiftUI
 
-/// One task: status icon tinted with the project color, title, due date and status.
+/// One task: status icon tinted with the project color, title, due date, focused time when given, and status.
 struct TaskRow: View {
     let task: TaskItem
     let project: Project?
+    var focusDuration: TimeInterval?
 
     @Environment(\.ttThemeApp) private var theme
 
@@ -48,8 +49,13 @@ struct TaskRow: View {
 
     private var subtitle: String {
         let date = task.dueDate.formatted(.dateTime.day().month(.abbreviated).hour().minute())
-        guard let project else { return date }
-        return "\(date) · \(project.emoji) \(project.name)"
+        let parts = [date, project.map { "\($0.emoji) \($0.name)" }, focusText].compactMap(\.self)
+        return parts.joined(separator: " · ")
+    }
+
+    private var focusText: String? {
+        guard let focusDuration, focusDuration > 0 else { return nil }
+        return String(localized: "task_row_focus \(focusDuration.hoursAndMinutesText)")
     }
 }
 

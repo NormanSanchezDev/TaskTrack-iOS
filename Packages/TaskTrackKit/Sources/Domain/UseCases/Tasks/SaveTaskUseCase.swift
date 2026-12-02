@@ -12,6 +12,7 @@ public protocol SaveTaskUseCase {
     ///
     /// - Parameter task: The task to insert, or to update when its identifier already exists.
     /// - Throws: ``DomainError/emptyName`` if the trimmed title is empty,
-    ///   or ``DomainError/projectNotFound`` if the task's project doesn't exist.
+    ///   ``DomainError/projectNotFound`` if the task's project doesn't exist,
+    ///   or ``DomainError/milestoneNotInProject`` if its milestone isn't one of that project's.
     func callAsFunction(_ task: TaskItem) async throws
 }

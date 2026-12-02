@@ -13,12 +13,13 @@ enum TaskMapper {
             dueDate: entity.dueDate,
             assignee: entity.assignee,
             projectID: projectID,
-            createdAt: entity.createdAt
+            createdAt: entity.createdAt,
+            milestoneID: entity.milestone?.id
         )
     }
 
-    static func makeEntity(from task: TaskItem, project: ProjectEntity) -> TaskEntity {
-        TaskEntity(
+    static func makeEntity(from task: TaskItem, project: ProjectEntity, milestone: MilestoneEntity?) -> TaskEntity {
+        let entity = TaskEntity(
             id: task.id,
             title: task.title,
             statusRaw: task.status.rawValue,
@@ -27,13 +28,16 @@ enum TaskMapper {
             createdAt: task.createdAt,
             project: project
         )
+        entity.milestone = milestone
+        return entity
     }
 
-    static func apply(_ task: TaskItem, project: ProjectEntity, to entity: TaskEntity) {
+    static func apply(_ task: TaskItem, project: ProjectEntity, milestone: MilestoneEntity?, to entity: TaskEntity) {
         entity.title = task.title
         entity.statusRaw = task.status.rawValue
         entity.dueDate = task.dueDate
         entity.assignee = task.assignee
         entity.project = project
+        entity.milestone = milestone
     }
 }

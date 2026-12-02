@@ -27,7 +27,7 @@ final class TaskFormViewModel {
     private let fetchProjects: any FetchProjectsUseCase
     private let ensureDefaultProject: any EnsureDefaultProjectUseCase
     private let saveTask: any SaveTaskUseCase
-    private var createdAt: Date = .now
+    private var existing: TaskItem?
     private var hasLoaded = false
 
     init(
@@ -64,19 +64,20 @@ final class TaskFormViewModel {
         }
     }
 
+    /// Starts from the stored task, so its milestone and other fields this form doesn't show are kept.
     func save() async -> Bool {
-        guard let projectID else { return false }
+        guard let projectID, !isSaving else { return false }
         isSaving = true
         defer { isSaving = false }
-        let task = TaskItem(
-            id: taskID ?? UUID(),
-            title: title,
-            status: status,
-            dueDate: dueDate,
-            assignee: isAssigned ? assigneeName : nil,
-            projectID: projectID,
-            createdAt: createdAt
-        )
+        var task = existing ?? TaskItem(id: taskID ?? UUID(), title: title, projectID: projectID)
+        task.title = title
+        task.status = status
+        task.dueDate = dueDate
+        task.assignee = isAssigned ? assigneeName : nil
+        if task.projectID != projectID {
+            task.milestoneID = nil
+        }
+        task.projectID = projectID
         do {
             try await saveTask(task)
             return true
@@ -92,7 +93,7 @@ final class TaskFormViewModel {
         dueDate = task.dueDate
         isAssigned = task.assignee != nil
         projectID = task.projectID
-        createdAt = task.createdAt
+        existing = task
     }
 
     private func present(_ error: Error) {

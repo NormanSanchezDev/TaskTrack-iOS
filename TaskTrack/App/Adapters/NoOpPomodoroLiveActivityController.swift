@@ -8,7 +8,7 @@
 import Domain
 import Foundation
 
-/// Stands in for the ActivityKit controller until the widget extension exists.
+/// Default for tests and previews, where no Live Activity is shown.
 struct NoOpPomodoroLiveActivityController: PomodoroLiveActivityControlling {
     func show(_ snapshot: PomodoroSnapshot) async throws {}
 

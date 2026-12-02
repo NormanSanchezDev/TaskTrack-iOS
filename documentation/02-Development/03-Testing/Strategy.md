@@ -4,7 +4,7 @@ aliases: []
 type: testing
 status: active
 created: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-02
 platform:
   - ios
   - watchos
@@ -32,9 +32,9 @@ vm -> ui: fewer, slower
 
 | Level | Target | Runs with | Dependencies | Count today |
 |-------|--------|-----------|--------------|-------------|
-| Use cases | `DomainTests` | `swift test --package-path Packages/TaskTrackKit` (macOS, no simulator) | `FakeTaskRepository`, `FakeProjectRepository` | 12 tests, 6 suites |
-| Repositories | `DataTests` | Same | In-memory `ModelContainer` | 6 tests, 2 suites |
-| iOS view models | `TaskTrackTests` | Plan `TaskTrack-Unit` | Fakes through `AppContainer(taskRepository:projectRepository:)` | 13 tests, 4 suites |
+| Use cases | `DomainTests` | `swift test --package-path Packages/TaskTrackKit` (macOS, no simulator) | `FakeTaskRepository`, `FakeProjectRepository`, Pomodoro fakes, `FakeClock` | 56 tests, 12 suites |
+| Repositories | `DataTests` | Same | In-memory `ModelContainer` | 11 tests, 3 suites |
+| iOS view models | `TaskTrackTests` | Plan `TaskTrack-Unit` | Fakes through `AppContainer(taskRepository:projectRepository:pomodoroRepository:)` | 17 tests, 4 suites |
 | watchOS view models | `TaskTrackWatch Watch AppTests` | Plan `TaskTrackWatch-Unit` | Same | 3 tests, 1 suite |
 | UI | `TaskTrackUITests` | Plan `TaskTrack-UI` | Simulator | Xcode template |
 

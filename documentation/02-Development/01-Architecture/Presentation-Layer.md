@@ -4,7 +4,7 @@ aliases: []
 type: architecture
 status: active
 created: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-02
 platform:
   - ios
   - watchos
@@ -57,6 +57,6 @@ uc -> vm: entities / DomainError
 | `ProjectListViewModel` | Yes | Yes | `FetchProjects`, `CountProjectTasks`, `EnsureDefaultProject`, `DeleteProject` |
 | `ProjectDetailViewModel` | Yes | Yes | `FetchProject`, `FetchTasks`, `DeleteTask` |
 | `ProjectFormViewModel` | Yes | Yes | `FetchProject`, `SaveProject` |
-| `PomodoroViewModel` | Yes | — (Coming soon) | — (clock closure) |
+| `PomodoroViewModel` | Yes | — (Coming soon) | `StartPomodoro`, `PausePomodoro`, `ResumePomodoro`, `StopPomodoro`, `ReconcilePomodoro`, `FetchTasks`, `FetchProjects`, clock closure |
 
 Feature details: [[02-Development/02-Features/_Index|Features]]. Back to [[02-Development/01-Architecture/_Index|Architecture]].

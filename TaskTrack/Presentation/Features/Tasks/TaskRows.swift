@@ -13,12 +13,13 @@ import SwiftUI
 struct TaskRows: View {
     let tasks: [TaskItem]
     let project: (TaskItem) -> Project?
+    var focusDuration: (TaskItem) -> TimeInterval? = { _ in nil }
     let onDelete: (TaskItem) -> Void
 
     var body: some View {
         ForEach(tasks) { task in
             NavigationLink(value: AppRoute.taskForm(taskID: task.id, projectID: nil)) {
-                TaskRow(task: task, project: project(task))
+                TaskRow(task: task, project: project(task), focusDuration: focusDuration(task))
             }
             .swipeActions {
                 Button("Delete", systemImage: "trash", role: .destructive) {

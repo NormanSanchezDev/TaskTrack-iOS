@@ -18,7 +18,7 @@ struct ProjectListViewModelTests {
     private let tasks = FakeTaskRepository()
 
     private func makeViewModel() -> ProjectListViewModel {
-        ViewModelFactory(container: AppContainer(taskRepository: tasks, projectRepository: projects, pomodoroRepository: FakePomodoroRepository()))
+        ViewModelFactory(container: AppContainer(taskRepository: tasks, projectRepository: projects, milestoneRepository: FakeMilestoneRepository(), pomodoroRepository: FakePomodoroRepository()))
             .makeProjectListViewModel()
     }
 

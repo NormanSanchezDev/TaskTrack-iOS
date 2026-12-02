@@ -4,7 +4,7 @@ aliases: []
 type: architecture
 status: active
 created: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-02
 platform:
   - ios
   - watchos
@@ -13,6 +13,7 @@ layer:
 feature:
   - tasks
   - projects
+  - pomodoro
 tags:
   - type/architecture
   - layer/domain
@@ -20,11 +21,22 @@ related:
   - "[[02-Development/01-Architecture/Data-Layer]]"
   - "[[02-Development/01-Architecture/Dependency-Injection]]"
   - "[[02-Development/06-Guides/Add-a-Use-Case]]"
+  - "[[02-Development/02-Features/Pomodoro]]"
+  - "[[02-Development/05-ADR/ADR-0006 Pomodoro engine with persisted timestamps]]"
 ---
 
 # Domain layer
 
 Location: `Packages/TaskTrackKit/Sources/Domain`. Pure Swift: no SwiftUI, no SwiftData.
+
+| Folder | Content |
+|--------|---------|
+| `Entities` | Value types of tasks, projects and the Pomodoro |
+| `Errors` | `DomainError`, `PomodoroError` |
+| `Repositories` | Storage contracts |
+| `Ports` | Contracts for system services that the app implements: notifications, Live Activity, widget |
+| `Services` | `PomodoroEngine`, pure rules shared by several use cases |
+| `UseCases/<Feature>` | One protocol and one `Default…` per file |
 
 ## Entities
 
@@ -68,6 +80,11 @@ Location: `Packages/TaskTrackKit/Sources/Domain`. Pure Swift: no SwiftUI, no Swi
 | `DomainError.emptyName` | Name can't be empty. | `SaveTaskUseCase`, `SaveProjectUseCase` |
 | `DomainError.projectNotFound` | Project not found. | `SaveTaskUseCase`, `DeleteProjectUseCase`, view models when an ID no longer exists |
 | `DomainError.cannotDeleteDefaultProject` | Inbox can't be deleted. | `DeleteProjectUseCase` |
+| `PomodoroError.cycleAlreadyActive` | A Pomodoro cycle is already in progress. | `PomodoroEngine.start`, `StartPomodoroUseCase` |
+| `PomodoroError.noActiveCycle` | There's no Pomodoro cycle in progress. | Pause, Resume, Stop while idle |
+| `PomodoroError.notRunning` | The Pomodoro timer isn't running. | Pause while paused or at `0` |
+| `PomodoroError.notPaused` | The Pomodoro timer isn't paused. | Resume while running |
+| `PomodoroError.taskNotFound` | Task not found. | `StartPomodoroUseCase` |
 
 ## Repository contracts
 
@@ -83,6 +100,9 @@ Location: `Packages/TaskTrackKit/Sources/Domain`. Pure Swift: no SwiftUI, no Swi
 | | `fetchDefault() -> Project?` | The Inbox, if it exists |
 | | `save(_:)` | Insert or update by `id` |
 | | `delete(id:)` | Deletes the project **and its tasks** |
+| `PomodoroRepository` | `save(_: [PomodoroSession])` | Upsert by `(cycleID, segmentIndex)` in one write; a terminal record stays unchanged |
+| | `fetchActive() -> PomodoroSession?` | Most recent `active` or `paused` session |
+| | `fetchSessions(startedIn: DateInterval?) -> [PomodoroSession]` | `nil` returns every session |
 
 All methods are `async throws`.
 
@@ -102,6 +122,22 @@ Each use case is a protocol with `callAsFunction` and a `Default…` struct that
 | `SaveProjectUseCase` | `Project` | — | `emptyName` | Trims name |
 | `DeleteProjectUseCase` | `id: UUID` | — | `projectNotFound`, `cannotDeleteDefaultProject` | Cascades to tasks |
 | `EnsureDefaultProjectUseCase` | — | `Project` (discardable) | Repository errors | Creates the Inbox once |
+| `StartPomodoroUseCase` | `task: TaskItem` | `PomodoroStartResult` | `taskNotFound`, `cycleAlreadyActive` | Uses the stored task's project; asks for notification permission after saving |
+| `PausePomodoroUseCase` | — | `PomodoroState` | `noActiveCycle`, `notRunning` | Freezes remaining and focused time |
+| `ResumePomodoroUseCase` | — | `PomodoroState` | `noActiveCycle`, `notPaused` | New `expectedEndAt` from the frozen remaining time |
+| `StopPomodoroUseCase` | — | `PomodoroState` | `noActiveCycle` | Focus with work becomes `interrupted`, otherwise `canceled` |
+| `ReconcilePomodoroUseCase` | `observing: Bool` | `PomodoroState` | Repository errors | Closes every passed boundary; idempotent |
+| `FetchFocusStatisticsUseCase` | `in: DateInterval?` | `FocusStatistics` | Repository errors | Focus only; completed, scheduled and interrupted apart |
+
+## Pomodoro
+
+The Pomodoro entities, ports, `PomodoroEngine` and the shared `PomodoroWorkflow` are described in [[02-Development/02-Features/Pomodoro|Pomodoro]]. Every Pomodoro use case except `FetchFocusStatistics` reconciles, saves through `PomodoroRepository` and then updates the three ports; the policy behind it is [[02-Development/05-ADR/ADR-0006 Pomodoro engine with persisted timestamps|ADR-0006]].
+
+| Port | Methods | Implemented in the app by |
+|------|---------|---------------------------|
+| `PomodoroNotificationScheduling` | `requestAuthorization() -> Bool`, `replacePending(with:)` | `UserNotificationsPomodoroScheduler` |
+| `PomodoroLiveActivityControlling` | `show(_ snapshot:)`, `end()` | `ActivityKitPomodoroLiveActivityController` |
+| `PomodoroWidgetPublishing` | `publish(_ snapshot:)` | `AppGroupPomodoroWidgetPublisher` |
 
 ```d2
 direction: right

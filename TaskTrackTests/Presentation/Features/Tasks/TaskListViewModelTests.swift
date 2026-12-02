@@ -23,7 +23,7 @@ struct TaskListViewModelTests {
     }
 
     private func makeViewModel() -> TaskListViewModel {
-        ViewModelFactory(container: AppContainer(taskRepository: tasks, projectRepository: projects, pomodoroRepository: FakePomodoroRepository()))
+        ViewModelFactory(container: AppContainer(taskRepository: tasks, projectRepository: projects, milestoneRepository: FakeMilestoneRepository(), pomodoroRepository: FakePomodoroRepository()))
             .makeTaskListViewModel()
     }
 
@@ -37,6 +37,16 @@ struct TaskListViewModelTests {
         let task = try #require(list.tasks.first)
         #expect(task.title == "Ship")
         #expect(list.projects[task.projectID] == work)
+    }
+
+    @Test("A preview can load its seeded tasks after its factory goes out of scope")
+    func loadFromTemporaryPreviewFactory() async throws {
+        let list = ViewModelFactory.preview().makeTaskListViewModel()
+
+        await list.load()
+
+        let task = try #require(list.tasks.first)
+        #expect(list.projects[task.projectID] != nil)
     }
 
     @Test("Deleting removes the task from the list and the store")

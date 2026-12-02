@@ -25,6 +25,8 @@ final class PomodoroViewModel {
     private var projectsByID: [UUID: Project] = [:]
     private var displayDate: Date
     private var hasShownNotificationsDeniedNotice = false
+    private var lastOperation: Task<Void, Never>?
+    private var queuedOperations = 0
 
     private let startPomodoro: any StartPomodoroUseCase
     private let pausePomodoro: any PausePomodoroUseCase
@@ -136,9 +138,9 @@ final class PomodoroViewModel {
     }
 
     func tick() async {
-        guard state.isRunning, !isBusy else { return }
+        guard state.isRunning else { return }
         displayDate = now()
-        if remaining == 0 {
+        if remaining == 0, !isBusy, !isShowingError {
             await reconcile(observing: true)
         }
     }
@@ -146,20 +148,20 @@ final class PomodoroViewModel {
     func start() async {
         guard canStart, let selectedTask else { return }
         await perform {
-            let result = try await startPomodoro(task: selectedTask)
+            let result = try await self.startPomodoro(task: selectedTask)
             if !result.notificationsAuthorized {
-                showNotificationsDeniedNoticeOnce()
+                self.showNotificationsDeniedNoticeOnce()
             }
             return result.state
         }
     }
 
     func pause() async {
-        await perform { try await pausePomodoro() }
+        await perform { try await self.pausePomodoro() }
     }
 
     func resume() async {
-        await perform { try await resumePomodoro() }
+        await perform { try await self.resumePomodoro() }
     }
 
     func requestStop() {
@@ -169,7 +171,7 @@ final class PomodoroViewModel {
 
     func confirmStop() async {
         isConfirmingStop = false
-        await perform { try await stopPomodoro() }
+        await perform { try await self.stopPomodoro() }
     }
 
     func dismissNotificationsDeniedNotice() {
@@ -177,18 +179,38 @@ final class PomodoroViewModel {
     }
 
     private func reconcile(observing: Bool) async {
-        await perform { try await reconcilePomodoro(observing: observing) }
+        await perform { try await self.reconcilePomodoro(observing: observing) }
     }
 
-    private func perform(_ operation: () async throws -> PomodoroState) async {
+    /// Runs `operation` after every operation already queued, so their side effects never interleave.
+    private func perform(_ operation: @escaping () async throws -> PomodoroState) async {
+        let previous = lastOperation
+        let current = Task {
+            await previous?.value
+            await run(operation)
+        }
+        lastOperation = current
+        queuedOperations += 1
         isBusy = true
-        defer { isBusy = false }
+        await current.value
+        queuedOperations -= 1
+        isBusy = queuedOperations > 0
+    }
+
+    private func run(_ operation: () async throws -> PomodoroState) async {
         do {
             state = try await operation()
+        } catch let error as PomodoroError where Self.isOutdatedCommand(error) {
+            state = (try? await reconcilePomodoro(observing: false)) ?? state
         } catch {
             present(error)
         }
         displayDate = now()
+    }
+
+    /// A command rejected because the cycle already moved on, for example Stop confirmed after the long break ended.
+    private static func isOutdatedCommand(_ error: PomodoroError) -> Bool {
+        error == .noActiveCycle || error == .notRunning || error == .notPaused
     }
 
     private func showNotificationsDeniedNoticeOnce() {

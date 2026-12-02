@@ -14,6 +14,8 @@ struct ProjectFormView: View {
         Form {
             TextField("Project name", text: $viewModel.name)
 
+            TextField("Description", text: $viewModel.details, axis: .vertical)
+
             Picker("Color", selection: $viewModel.colorHex) {
                 ForEach(ProjectColor.all, id: \.self) { hex in
                     Label {

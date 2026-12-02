@@ -13,24 +13,37 @@ final class ProjectDetailViewModel {
     let projectID: UUID
     private(set) var project: Project?
     private(set) var tasks: [TaskItem] = []
+    private(set) var statistics: ProjectStatistics?
     private(set) var isLoading = false
+    private(set) var isSavingMilestones = false
     private(set) var errorMessage = ""
     var isShowingError = false
+
+    var milestones: [MilestoneStatistics] { statistics?.milestones ?? [] }
 
     private let fetchProject: any FetchProjectUseCase
     private let fetchTasks: any FetchTasksUseCase
     private let deleteTask: any DeleteTaskUseCase
+    private let fetchProjectStatistics: any FetchProjectStatisticsUseCase
+    private let saveMilestones: any SaveMilestonesUseCase
+    private let deleteMilestone: any DeleteMilestoneUseCase
 
     init(
         projectID: UUID,
         fetchProject: any FetchProjectUseCase,
         fetchTasks: any FetchTasksUseCase,
-        deleteTask: any DeleteTaskUseCase
+        deleteTask: any DeleteTaskUseCase,
+        fetchProjectStatistics: any FetchProjectStatisticsUseCase,
+        saveMilestones: any SaveMilestonesUseCase,
+        deleteMilestone: any DeleteMilestoneUseCase
     ) {
         self.projectID = projectID
         self.fetchProject = fetchProject
         self.fetchTasks = fetchTasks
         self.deleteTask = deleteTask
+        self.fetchProjectStatistics = fetchProjectStatistics
+        self.saveMilestones = saveMilestones
+        self.deleteMilestone = deleteMilestone
     }
 
     func load() async {
@@ -39,22 +52,105 @@ final class ProjectDetailViewModel {
         do {
             project = try await fetchProject(id: projectID)
             tasks = try await fetchTasks(projectID: projectID)
+            statistics = try await fetchProjectStatistics(projectID: projectID)
         } catch {
             present(error)
         }
+    }
+
+    func focusDuration(of task: TaskItem) -> TimeInterval? {
+        statistics?.focusedDurationByTask[task.id]
+    }
+
+    func newMilestone() -> Milestone {
+        Milestone(projectID: projectID, name: "", position: milestones.count)
     }
 
     func delete(_ task: TaskItem) async {
         do {
             try await deleteTask(id: task.id)
             tasks.removeAll { $0.id == task.id }
+            statistics = try await fetchProjectStatistics(projectID: projectID)
         } catch {
             present(error)
         }
     }
 
+    /// Adds the milestone at the end or replaces the stored one with the same id.
+    ///
+    /// - Returns: The error message, or `nil` once the milestone is stored, so an editor can stay open with its input.
+    func save(_ milestone: Milestone) async -> String? {
+        guard !isSavingMilestones else { return String(localized: "project_detail_milestone_busy") }
+        var list = milestones.map(\.milestone)
+        if let index = list.firstIndex(where: { $0.id == milestone.id }) {
+            list[index] = milestone
+        } else {
+            list.append(milestone)
+        }
+        do {
+            try await write(list)
+            return nil
+        } catch {
+            return error.localizedDescription
+        }
+    }
+
+    func setStatus(_ status: MilestoneStatus, of milestone: Milestone) async {
+        var updated = milestone
+        updated.status = status
+        if let message = await save(updated) {
+            present(message)
+        }
+    }
+
+    func moveMilestones(from source: IndexSet, to destination: Int) async {
+        guard !isSavingMilestones else { return }
+        let list = milestones.map(\.milestone)
+        let moving = source.map { list[$0] }
+        var remaining = list.enumerated().filter { !source.contains($0.offset) }.map(\.element)
+        let insertion = destination - source.filter { $0 < destination }.count
+        remaining.insert(contentsOf: moving, at: insertion)
+        do {
+            try await write(remaining)
+        } catch {
+            present(error)
+        }
+    }
+
+    func deleteMilestones(at offsets: IndexSet) async {
+        guard !isSavingMilestones else { return }
+        let doomed = offsets.map { milestones[$0].milestone }
+        isSavingMilestones = true
+        defer { isSavingMilestones = false }
+        do {
+            for milestone in doomed {
+                _ = try await deleteMilestone(milestone)
+            }
+            try await reload()
+        } catch {
+            present(error)
+            try? await reload()
+        }
+    }
+
+    private func write(_ list: [Milestone]) async throws {
+        isSavingMilestones = true
+        defer { isSavingMilestones = false }
+        _ = try await saveMilestones(list, projectID: projectID)
+        try await reload()
+    }
+
+    private func reload() async throws {
+        tasks = try await fetchTasks(projectID: projectID)
+        statistics = try await fetchProjectStatistics(projectID: projectID)
+    }
+
     private func present(_ error: Error) {
-        errorMessage = error.localizedDescription
+        present(error.localizedDescription)
+    }
+
+    private func present(_ message: String) {
+        errorMessage = message
         isShowingError = true
     }
 }

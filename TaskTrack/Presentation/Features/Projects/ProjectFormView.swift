@@ -9,7 +9,7 @@ import Domain
 import Shared
 import SwiftUI
 
-/// Form to create or edit a project: name, color and emoji chips.
+/// Form to create or edit a project: name, description, color and emoji chips, plus first milestones when creating.
 struct ProjectFormView: View {
     @Environment(AppRouter.self) private var router
     @Environment(\.ttThemeApp) private var theme
@@ -20,13 +20,37 @@ struct ProjectFormView: View {
     }
 
     var body: some View {
+        contentForm()
+    }
+    
+    private func contentForm() -> some View {
         Form {
             Section {
-                TextField("Project name", text: $viewModel.name)
-                    .font(theme.typography.bodyEmphasized)
+                TextField(
+                    LocalizedStringKey("project_form_project_name"),
+                    text: $viewModel.name
+                ).font(theme.typography.bodyEmphasized)
+            } footer: {
+                fieldFooter(error: viewModel.nameError, count: viewModel.nameCount, limit: viewModel.nameLimit)
             }
 
-            Section("Color") {
+            Section {
+                TextField(
+                    LocalizedStringKey("project_form_project_description"),
+                    text: $viewModel.details,
+                    axis: .vertical
+                )
+                .font(theme.typography.body)
+                .lineLimit(3...8)
+            } header: {
+                Text(LocalizedStringKey("project_form_title_description"))
+            } footer: {
+                fieldFooter(error: viewModel.detailsError, count: viewModel.detailsCount, limit: viewModel.detailsLimit)
+            }
+
+            Section(
+                LocalizedStringKey("project_form_title_color_selectable")
+            ) {
                 LazyVGrid(columns: columns, spacing: theme.spacing.md) {
                     ForEach(ProjectColor.all, id: \.self) { hex in
                         colorChip(hex)
@@ -42,6 +66,14 @@ struct ProjectFormView: View {
                     }
                 }
                 .padding(.vertical, theme.spacing.sm)
+            }
+
+            if viewModel.canAddMilestones {
+                ProjectFormMilestonesSection(
+                    milestones: viewModel.milestones,
+                    add: viewModel.addMilestone,
+                    remove: viewModel.removeMilestones
+                )
             }
         }
         .scrollContentBackground(.hidden)
@@ -59,6 +91,25 @@ struct ProjectFormView: View {
         } message: {
             Text(viewModel.errorMessage)
         }
+    }
+
+    private func fieldFooter(error: String?, count: Int, limit: Int) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: theme.spacing.sm) {
+            if let error {
+                Label {
+                    Text(verbatim: error)
+                } icon: {
+                    Image(systemName: "exclamationmark.circle.fill")
+                }
+                .foregroundStyle(theme.colors.textPrimary)
+            }
+            Spacer(minLength: theme.spacing.sm)
+            Text(verbatim: "\(count)/\(limit)")
+                .font(theme.typography.monospacedNumber)
+                .foregroundStyle(count > limit ? theme.colors.textPrimary : theme.colors.textSecondary)
+                .accessibilityLabel(Text("project_form_character_count \(count) \(limit)"))
+        }
+        .font(theme.typography.footnote)
     }
 
     private var columns: [GridItem] {

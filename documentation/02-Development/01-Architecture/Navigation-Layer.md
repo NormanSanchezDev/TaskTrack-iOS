@@ -4,7 +4,7 @@ aliases: []
 type: architecture
 status: active
 created: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-02
 platform:
   - ios
   - watchos
@@ -62,7 +62,8 @@ router -> content.stack: path changes
 | Decision | Reason |
 |----------|--------|
 | `RouteDestination` receives `ViewModelFactory` in its initializer | Keeps the factory out of `EnvironmentValues`, whose default value would need a `MainActor` container at static-initialisation time |
-| iOS keeps one `PomodoroViewModel` in `ContentView` | The timer keeps running while the user navigates away |
+| iOS keeps one `PomodoroViewModel` in `ContentView` | The timer keeps running while the user navigates away; `ContentView` also reconciles it each time the scene becomes active |
+| `tasktrack://pomodoro` opens the Pomodoro screen | `ContentView.onOpenURL` checks `PomodoroDeepLink`, pops to root and pushes `.pomodoro` unless it is already on top; used by the widget and the Live Activity |
 | Router injected with `.environment(router)` | Any screen can push without passing closures down |
 
 Back to [[02-Development/01-Architecture/_Index|Architecture]].

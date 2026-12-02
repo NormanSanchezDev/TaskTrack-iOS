@@ -4,7 +4,7 @@ aliases: []
 type: architecture
 status: active
 created: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-02
 platform:
   - ios
   - watchos
@@ -45,12 +45,15 @@ DomainTests -> TestSupport
 DataTests -> Data
 DataTests -> TestSupport
 TaskTrack: TaskTrack app {shape: hexagon}
+Widgets: TaskTrackWidgets extension {shape: hexagon}
 Watch: TaskTrackWatch Watch App {shape: hexagon}
 AppTests: TaskTrackTests
 WatchTests: TaskTrackWatch Watch AppTests
 TaskTrack -> Domain
 TaskTrack -> Data
 TaskTrack -> Shared
+Widgets -> Domain
+TaskTrack -> Widgets: embeds
 Watch -> Domain
 Watch -> Data
 Watch -> Shared
@@ -73,10 +76,10 @@ The project uses the Xcode 27 JSON format (`TaskTrack.xcodeproj/project.xcproj`)
 
 | Module | Public | Internal |
 |--------|--------|----------|
-| Domain | Entities, `DomainError`, repository protocols, use case protocols and `Default…` implementations | — |
-| Data | `PersistenceController`, `SwiftDataTaskRepository`, `SwiftDataProjectRepository`, `SampleData` | `@Model` entities, mappers |
+| Domain | Entities, `DomainError`, `PomodoroError`, repository protocols, ports, `PomodoroEngine`, use case protocols and `Default…` implementations | `PomodoroWorkflow`, `PomodoroSideEffects` |
+| Data | `PersistenceController`, `SwiftDataTaskRepository`, `SwiftDataProjectRepository`, `SwiftDataPomodoroRepository`, `SampleData` | `@Model` entities, mappers |
 | Shared | `Color(hex:)` | — |
-| TestSupport | Tags, `FakeTaskRepository`, `FakeProjectRepository` | — |
+| TestSupport | Tags, `FakeTaskRepository`, `FakeProjectRepository`, `FakePomodoroRepository`, Pomodoro port fakes, `FakeClock`, `PomodoroFixture` | — |
 
 With `MemberImportVisibility` enabled, every file must import the module that defines a member it uses (for example `import Domain` to read `project.name`).
 

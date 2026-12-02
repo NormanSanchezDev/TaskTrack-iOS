@@ -9,6 +9,8 @@ public struct TaskItem: Identifiable, Equatable, Sendable {
     public var assignee: String?
     public var projectID: UUID
     public let createdAt: Date
+    /// Optional milestone of the same project the task works towards.
+    public var milestoneID: UUID?
 
     public init(
         id: UUID = UUID(),
@@ -17,7 +19,8 @@ public struct TaskItem: Identifiable, Equatable, Sendable {
         dueDate: Date = .now,
         assignee: String? = Assignee.defaultName,
         projectID: UUID,
-        createdAt: Date = .now
+        createdAt: Date = .now,
+        milestoneID: UUID? = nil
     ) {
         self.id = id
         self.title = title
@@ -26,5 +29,6 @@ public struct TaskItem: Identifiable, Equatable, Sendable {
         self.assignee = assignee
         self.projectID = projectID
         self.createdAt = createdAt
+        self.milestoneID = milestoneID
     }
 }

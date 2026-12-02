@@ -4,7 +4,7 @@ aliases: []
 type: architecture
 status: active
 created: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-02
 platform:
   - ios
   - watchos
@@ -26,6 +26,7 @@ related:
   - "[[02-Development/01-Architecture/Module-Graph]]"
   - "[[02-Development/01-Architecture/Dependency-Injection]]"
   - "[[02-Development/05-ADR/ADR-0001 MVVM and Clean Architecture]]"
+  - "[[02-Development/05-ADR/ADR-0007 Local-first Live Activity and widget]]"
 ---
 
 # Architecture overview
@@ -89,6 +90,8 @@ app.ds -> kit.shared: uses
 | Navigation | `<Target>/Navigation` | Domain identifiers, SwiftUI | Data, SwiftData |
 | Design System | `<Target>/DesignSystem` | SwiftUI, Shared | Domain, Data |
 | Composition | `<Target>/App/DI` | Everything | — |
+| Adapters | `TaskTrack/App/Adapters` | Domain, ActivityKit, UserNotifications, WidgetKit | Data, SwiftData |
+| Widget bridge | `TaskTrack/App/WidgetBridge` (also member of `TaskTrackWidgets`) | Domain, ActivityKit, Foundation | Data, SwiftData |
 
 The package enforces the first three rows: `Domain` has no dependencies, so `import SwiftData` inside it compiles only because SwiftData is a system framework. That is why reviews also check imports (see [[02-Development/06-Guides/Add-a-Use-Case|Add a use case]]). The app rows are enforced by review and by the fact that only `App/DI` files import `Data`.
 
@@ -99,6 +102,8 @@ The package enforces the first three rows: `Domain` has no dependencies, so `imp
 | `XxxView` | Draws state and sends actions | No business logic, no repositories, reads Design System tokens |
 | `XxxViewModel` | Screen state and actions | `@Observable final class`, `private(set) var` state, use cases injected in `init`, `async` load and save |
 | Use case | One business rule | Protocol + `Default…` struct, `callAsFunction`, depends on repository protocols |
+| Domain service | Pure rules shared by several use cases | `Domain/Services`, e.g. `PomodoroEngine`; no I/O, time passed in |
+| Port | Contract for a system service | Protocol in `Domain/Ports`, implemented in `App/Adapters` |
 | Repository protocol | Storage contract | Lives in Domain, async throwing methods |
 | Repository implementation | SwiftData access | Lives in Data, maps with `Data/Mappers` |
 | Entity | Domain data | `struct`, `Sendable`, no SwiftUI or SwiftData |
@@ -109,7 +114,8 @@ The package enforces the first three rows: `Domain` has no dependencies, so `imp
 
 | Target | Kind | Links |
 |--------|------|-------|
-| `TaskTrack` | iOS app | Domain, Data, Shared |
+| `TaskTrack` | iOS app, embeds `TaskTrackWidgets` | Domain, Data, Shared |
+| `TaskTrackWidgets` | iOS widget extension (widget, Live Activity, Dynamic Island) | Domain |
 | `TaskTrackWatch Watch App` | watchOS app | Domain, Data, Shared |
 | `TaskTrackTests` | Swift Testing bundle | Domain, TestSupport |
 | `TaskTrackWatch Watch AppTests` | Swift Testing bundle | Domain, TestSupport |

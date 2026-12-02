@@ -11,6 +11,7 @@ final class TaskEntity {
     var assignee: String?
     var createdAt: Date
     var project: ProjectEntity?
+    var milestone: MilestoneEntity?
 
     init(
         id: UUID,

@@ -15,7 +15,6 @@ struct PomodoroTimerText: View {
     var body: some View {
         timer
             .monospacedDigit()
-            .accessibilityLabel("Time remaining")
     }
 
     @ViewBuilder

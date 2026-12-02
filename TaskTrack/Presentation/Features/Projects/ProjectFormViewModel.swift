@@ -10,20 +10,52 @@ import Foundation
 
 @Observable
 final class ProjectFormViewModel {
-    var name = ""
+    var name = "" {
+        didSet { isNameTouched = true }
+    }
+    var details = "" {
+        didSet { isDetailsTouched = true }
+    }
     var colorHex = ProjectColor.all[0]
     var emoji = ProjectEmoji.defaultValue
     var isShowingError = false
+    private(set) var milestones: [Milestone] = []
     private(set) var isSaving = false
     private(set) var errorMessage = ""
+    private(set) var isNameTouched = false
+    private(set) var isDetailsTouched = false
 
     var isEditing: Bool { projectID != nil }
 
+    /// Milestones are added while creating; once the project exists they're managed from its detail screen.
+    var canAddMilestones: Bool { !isEditing }
+
+    var isDescriptionRequired: Bool { !(existing?.isDefault ?? false) }
+
+    var nameCount: Int { ProjectValidation.trimmed(name).count }
+    var detailsCount: Int { ProjectValidation.trimmed(details).count }
+    var nameLimit: Int { ProjectValidation.nameLimit }
+    var detailsLimit: Int { ProjectValidation.descriptionLimit }
+
+    var nameError: String? {
+        guard isNameTouched else { return nil }
+        return ProjectValidation.nameError(name)?.localizedDescription
+    }
+
+    var detailsError: String? {
+        guard isDetailsTouched else { return nil }
+        return ProjectValidation.descriptionError(details, isRequired: isDescriptionRequired)?.localizedDescription
+    }
+
     var canSave: Bool {
-        !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isSaving
+        !isSaving
+            && ProjectValidation.nameError(name) == nil
+            && ProjectValidation.descriptionError(details, isRequired: isDescriptionRequired) == nil
     }
 
     private let projectID: UUID?
+    /// Generated once, so retrying a failed creation updates the same project instead of adding another.
+    private let draftID: UUID
     private let fetchProject: any FetchProjectUseCase
     private let saveProject: any SaveProjectUseCase
     private var existing: Project?
@@ -31,6 +63,7 @@ final class ProjectFormViewModel {
 
     init(projectID: UUID?, fetchProject: any FetchProjectUseCase, saveProject: any SaveProjectUseCase) {
         self.projectID = projectID
+        draftID = projectID ?? UUID()
         self.fetchProject = fetchProject
         self.saveProject = saveProject
     }
@@ -45,34 +78,72 @@ final class ProjectFormViewModel {
             }
             existing = project
             name = project.name
+            details = project.details
             colorHex = project.colorHex
             emoji = project.emoji
+            isNameTouched = false
+            isDetailsTouched = false
         } catch {
             present(error)
         }
     }
 
-    /// Saves the project, or shows an error if it can't be saved.
+    /// - Returns: The validation message, or `nil` when the milestone was added.
+    func addMilestone(name: String, details: String, dueDate: Date?) -> String? {
+        let milestone = Milestone(
+            projectID: draftID,
+            name: name,
+            details: details,
+            dueDate: dueDate,
+            position: milestones.count
+        )
+        do {
+            milestones.append(try ProjectValidation.validated(milestone))
+            return nil
+        } catch {
+            return error.localizedDescription
+        }
+    }
+
+    func removeMilestones(at offsets: IndexSet) {
+        milestones = milestones.enumerated()
+            .filter { !offsets.contains($0.offset) }
+            .map(\.element)
+    }
+
+    /// Saves the project, or shows an error and keeps every field if it can't be saved.
     ///
     /// - Returns: `true` when the project was saved, so the view can close the form.
     func save() async -> Bool {
+        guard !isSaving else { return false }
         isSaving = true
         defer { isSaving = false }
-        let project = Project(
-            id: existing?.id ?? UUID(),
-            name: name,
-            colorHex: colorHex,
-            emoji: emoji,
-            isDefault: existing?.isDefault ?? false,
-            createdAt: existing?.createdAt ?? .now
-        )
         do {
-            try await saveProject(project)
+            if let existing {
+                try await saveProject(edited(existing))
+            } else if isEditing {
+                throw DomainError.projectNotFound
+            } else {
+                try await saveProject(edited(newProject()), milestones: milestones)
+            }
             return true
         } catch {
             present(error)
             return false
         }
+    }
+
+    private func newProject() -> Project {
+        Project(id: draftID, name: name, colorHex: colorHex, emoji: emoji, isDefault: false, createdAt: .now)
+    }
+
+    private func edited(_ project: Project) -> Project {
+        var project = project
+        project.name = name
+        project.details = details
+        project.colorHex = colorHex
+        project.emoji = emoji
+        return project
     }
 
     private func present(_ error: Error) {

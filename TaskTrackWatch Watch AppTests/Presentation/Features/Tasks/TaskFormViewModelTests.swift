@@ -18,7 +18,11 @@ struct TaskFormViewModelTests {
     private let tasks = FakeTaskRepository()
 
     private var factory: ViewModelFactory {
-        ViewModelFactory(container: AppContainer(taskRepository: tasks, projectRepository: projects))
+        ViewModelFactory(container: AppContainer(
+            taskRepository: tasks,
+            projectRepository: projects,
+            milestoneRepository: FakeMilestoneRepository()
+        ))
     }
 
     @Test("A new task defaults to the Inbox and can't be saved without a title")

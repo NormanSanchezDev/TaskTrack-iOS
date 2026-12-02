@@ -18,6 +18,7 @@ struct PomodoroViewModelTests {
         let container = AppContainer(
             taskRepository: fixture.taskRepository,
             projectRepository: fixture.projectRepository,
+            milestoneRepository: FakeMilestoneRepository(),
             pomodoroRepository: fixture.repository,
             notifications: fixture.notifications,
             liveActivity: fixture.liveActivity,
@@ -158,6 +159,71 @@ struct PomodoroViewModelTests {
         #expect(viewModel.isRunning)
         #expect(!viewModel.isShowingError)
         #expect(fixture.repository.sessions.count == 1)
+    }
+
+    @Test("With 15:00 shown, ten minutes locked without ticks shows 5:00 on return")
+    func lockedTenMinutesShowsFiveLeft() async {
+        let fixture = PomodoroFixture()
+        let viewModel = await makeStartedViewModel(for: fixture)
+        fixture.clock.advance(by: 10 * 60)
+        await viewModel.tick()
+        #expect(viewModel.remainingText == "15:00")
+
+        fixture.clock.advance(by: 10 * 60)
+        await viewModel.reconcile()
+
+        #expect(viewModel.isRunning)
+        #expect(viewModel.phase == .focus)
+        #expect(viewModel.remaining == 5 * 60)
+        #expect(viewModel.remainingText == "5:00")
+        #expect(fixture.repository.sessions.count == 1)
+    }
+
+    @Test("A failed save shows an error, keeps the timer idle and keeps the selected task")
+    func failedSaveShowsError() async {
+        let fixture = PomodoroFixture()
+        fixture.repository.failsOnSave = true
+        let viewModel = makeViewModel(for: fixture)
+        await viewModel.loadTasks()
+        viewModel.selectedTaskID = fixture.task.id
+
+        await viewModel.start()
+
+        #expect(viewModel.isIdle)
+        #expect(viewModel.isShowingError)
+        #expect(!viewModel.errorMessage.isEmpty)
+        #expect(viewModel.selectedTaskID == fixture.task.id)
+        #expect(viewModel.canStart)
+        #expect(fixture.liveActivity.shown.isEmpty)
+    }
+
+    @Test("Stop confirmed after the cycle ended returns to idle without an error")
+    func stopAfterCycleEndedShowsNoError() async {
+        let fixture = PomodoroFixture()
+        let viewModel = await makeStartedViewModel(for: fixture)
+        fixture.clock.advance(by: 135 * 60)
+
+        await viewModel.confirmStop()
+
+        #expect(viewModel.isIdle)
+        #expect(!viewModel.isShowingError)
+        #expect(fixture.repository.sessions.allSatisfy { $0.status == .completed })
+    }
+
+    @Test("Commands sent at the same time run one after another and leave no pending notifications")
+    func concurrentCommandsAreSerialized() async {
+        let fixture = PomodoroFixture()
+        let viewModel = await makeStartedViewModel(for: fixture)
+        fixture.clock.advance(by: 60)
+
+        async let pause: Void = viewModel.pause()
+        async let stop: Void = viewModel.confirmStop()
+        _ = await (pause, stop)
+
+        #expect(viewModel.isIdle)
+        #expect(!viewModel.isBusy)
+        #expect(!viewModel.isShowingError)
+        #expect(fixture.notifications.pending.isEmpty)
     }
 
     @Test("Reconciling on launch restores the stored cycle")

@@ -57,6 +57,7 @@ struct ViewModelFactory {
             fetchTask: container.fetchTask,
             fetchProjects: container.fetchProjects,
             ensureDefaultProject: container.ensureDefaultProject,
+            fetchMilestones: container.fetchMilestones,
             saveTask: container.saveTask
         )
     }
@@ -75,7 +76,10 @@ struct ViewModelFactory {
             projectID: projectID,
             fetchProject: container.fetchProject,
             fetchTasks: container.fetchTasks,
-            deleteTask: container.deleteTask
+            deleteTask: container.deleteTask,
+            fetchProjectStatistics: container.fetchProjectStatistics,
+            saveMilestones: container.saveMilestones,
+            deleteMilestone: container.deleteMilestone
         )
     }
 

@@ -4,7 +4,7 @@ aliases: []
 type: moc
 status: active
 created: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-02
 platform: []
 layer: []
 feature: []
@@ -34,6 +34,7 @@ Technical documentation of TaskTrack: how the code is organised, how each featur
 | Language | Swift 6 language mode, Swift 6.2 toolchain features | `SWIFT_VERSION = 6.0` |
 | Concurrency | `async/await`, `MainActor` default isolation | App targets and package targets |
 | Persistence | SwiftData | `Packages/TaskTrackKit/Sources/Data` |
+| System surfaces | ActivityKit, WidgetKit, UserNotifications | `TaskTrack/App/Adapters`, `TaskTrackWidgets` |
 | Modules | Local Swift package `TaskTrackKit` | swift-tools-version 6.2 |
 | Tests | Swift Testing | `@Suite`, `@Test`, tags, test plans |
 | Colour modes | Light and dark only | `TTTheme` |

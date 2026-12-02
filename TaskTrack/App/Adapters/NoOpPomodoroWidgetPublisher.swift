@@ -8,7 +8,7 @@
 import Domain
 import Foundation
 
-/// Stands in for the WidgetKit publisher until the widget extension exists.
+/// Default for tests and previews, where no widget is refreshed.
 struct NoOpPomodoroWidgetPublisher: PomodoroWidgetPublishing {
     func publish(_ snapshot: PomodoroSnapshot?) async throws {}
 }

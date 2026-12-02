@@ -16,6 +16,7 @@ import SwiftData
 final class AppContainer {
     private let taskRepository: any TaskRepository
     private let projectRepository: any ProjectRepository
+    private let milestoneRepository: any MilestoneRepository
     /// Kept alive here because `mainContext` stops working once its container is released.
     private let modelContainer: ModelContainer?
 
@@ -24,7 +25,11 @@ final class AppContainer {
     private(set) lazy var fetchTask: any FetchTaskUseCase =
         DefaultFetchTaskUseCase(repository: taskRepository)
     private(set) lazy var saveTask: any SaveTaskUseCase =
-        DefaultSaveTaskUseCase(taskRepository: taskRepository, projectRepository: projectRepository)
+        DefaultSaveTaskUseCase(
+            taskRepository: taskRepository,
+            projectRepository: projectRepository,
+            milestoneRepository: milestoneRepository
+        )
     private(set) lazy var deleteTask: any DeleteTaskUseCase =
         DefaultDeleteTaskUseCase(repository: taskRepository)
     private(set) lazy var fetchProjects: any FetchProjectsUseCase =
@@ -40,15 +45,21 @@ final class AppContainer {
     private(set) lazy var ensureDefaultProject: any EnsureDefaultProjectUseCase =
         DefaultEnsureDefaultProjectUseCase(repository: projectRepository)
 
-    init(taskRepository: any TaskRepository, projectRepository: any ProjectRepository) {
+    init(
+        taskRepository: any TaskRepository,
+        projectRepository: any ProjectRepository,
+        milestoneRepository: any MilestoneRepository
+    ) {
         self.taskRepository = taskRepository
         self.projectRepository = projectRepository
+        self.milestoneRepository = milestoneRepository
         modelContainer = nil
     }
 
     init(modelContainer: ModelContainer) {
         taskRepository = SwiftDataTaskRepository(context: modelContainer.mainContext)
         projectRepository = SwiftDataProjectRepository(context: modelContainer.mainContext)
+        milestoneRepository = SwiftDataMilestoneRepository(context: modelContainer.mainContext)
         self.modelContainer = modelContainer
     }
 

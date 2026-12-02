@@ -45,6 +45,15 @@ struct TaskFormView: View {
                             .tag(Optional(project.id))
                     }
                 }
+                Picker(LocalizedStringKey("task_form_milestone"), selection: $viewModel.milestoneID) {
+                    Text(LocalizedStringKey("task_form_milestone_none"))
+                        .tag(UUID?.none)
+                    ForEach(viewModel.selectableMilestones) { milestone in
+                        Text(milestone.name)
+                            .tag(Optional(milestone.id))
+                    }
+                }
+                .disabled(viewModel.selectableMilestones.isEmpty)
                 Toggle(isOn: $viewModel.isAssigned) {
                     VStack(alignment: .leading, spacing: theme.spacing.xxs) {
                         Text("Assign to")
@@ -66,6 +75,7 @@ struct TaskFormView: View {
             }
         }
         .task { await viewModel.load() }
+        .task(id: viewModel.projectID) { await viewModel.loadMilestones() }
         .alert("Couldn't save", isPresented: $viewModel.isShowingError) {
         } message: {
             Text(viewModel.errorMessage)
