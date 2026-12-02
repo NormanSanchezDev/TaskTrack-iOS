@@ -7,6 +7,7 @@
 
 import Domain
 import Foundation
+import Shared
 
 /// Presents the state returned by the Pomodoro use cases, which is the only source of truth.
 /// The one-second tick only refreshes the displayed time and closes a boundary once it is reached.
@@ -14,6 +15,7 @@ import Foundation
 final class PomodoroViewModel {
     private(set) var state: PomodoroState = .idle
     private(set) var taskSections: [PomodoroTaskSection] = []
+    private(set) var todayFocus = FocusStatistics()
     private(set) var isBusy = false
     private(set) var isShowingNotificationsDeniedNotice = false
     private(set) var errorMessage = ""
@@ -33,6 +35,7 @@ final class PomodoroViewModel {
     private let resumePomodoro: any ResumePomodoroUseCase
     private let stopPomodoro: any StopPomodoroUseCase
     private let reconcilePomodoro: any ReconcilePomodoroUseCase
+    private let fetchFocusStatistics: any FetchFocusStatisticsUseCase
     private let fetchTasks: any FetchTasksUseCase
     private let fetchProjects: any FetchProjectsUseCase
     private let now: () -> Date
@@ -43,6 +46,7 @@ final class PomodoroViewModel {
         resumePomodoro: any ResumePomodoroUseCase,
         stopPomodoro: any StopPomodoroUseCase,
         reconcilePomodoro: any ReconcilePomodoroUseCase,
+        fetchFocusStatistics: any FetchFocusStatisticsUseCase,
         fetchTasks: any FetchTasksUseCase,
         fetchProjects: any FetchProjectsUseCase,
         now: @escaping () -> Date = Date.init
@@ -52,6 +56,7 @@ final class PomodoroViewModel {
         self.resumePomodoro = resumePomodoro
         self.stopPomodoro = stopPomodoro
         self.reconcilePomodoro = reconcilePomodoro
+        self.fetchFocusStatistics = fetchFocusStatistics
         self.fetchTasks = fetchTasks
         self.fetchProjects = fetchProjects
         self.now = now
@@ -83,6 +88,8 @@ final class PomodoroViewModel {
 
     var isPaused: Bool { state.isPaused }
 
+    var todayFocusText: String { todayFocus.completedFocusDuration.hoursAndMinutesText }
+
     var hasSelectableTasks: Bool { !taskSections.isEmpty }
 
     var canStart: Bool { isIdle && !isBusy && selectedTask != nil }
@@ -104,9 +111,10 @@ final class PomodoroViewModel {
         .seconds(Int(remaining.rounded(.up)))
     }
 
-    /// Loads the tasks that can be focused on, grouped by project, and the titles of the active cycle.
+    /// Loads the tasks that can be focused on, grouped by project, the titles of the active cycle and today's focus.
     func loadTasks() async {
         do {
+            todayFocus = try await fetchTodayFocus()
             let tasks = try await fetchTasks()
             let projects = try await fetchProjects()
             tasksByID = Dictionary(uniqueKeysWithValues: tasks.map { ($0.id, $0) })
@@ -206,6 +214,11 @@ final class PomodoroViewModel {
             present(error)
         }
         displayDate = now()
+        todayFocus = (try? await fetchTodayFocus()) ?? todayFocus
+    }
+
+    private func fetchTodayFocus() async throws -> FocusStatistics {
+        try await fetchFocusStatistics(in: Calendar.current.dateInterval(of: .day, for: now()))
     }
 
     /// A command rejected because the cycle already moved on, for example Stop confirmed after the long break ended.

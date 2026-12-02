@@ -201,5 +201,6 @@ detail -> taskform: Add task (projectID)
 | `ProjectListViewModelTests`, `ProjectFormViewModelTests` | `TaskTrackTests` | `.presentation`, `.viewModel`, `.projects` |
 | `ProjectDetailViewModelTests` | `TaskTrackTests` | `.presentation`, `.viewModel`, `.projects`, `.milestones` |
 | `ProjectFormViewModelTests` | `TaskTrackWatch Watch AppTests` | `.presentation`, `.viewModel`, `.projects` |
+| `ProjectFlowUITests` (XCTest) | `TaskTrackUITests` | Plan `TaskTrack-UI`; launches with `-ui-testing` (in-memory store). Save stays disabled until name and description are filled; creating a project with a milestone shows both in the detail |
 
 Stories: [[01-Business/01-UserStories/US-0003 Manage projects|US-0003]], [[01-Business/01-UserStories/US-0006 Project management and milestones|US-0006]]. Back to [[02-Development/02-Features/_Index|Features]].

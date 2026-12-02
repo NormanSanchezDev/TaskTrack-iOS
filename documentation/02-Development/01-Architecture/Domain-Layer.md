@@ -116,7 +116,6 @@ Every ratio is `0` when its denominator is `0`.
 | `DomainError.descriptionTooLong` | Description can't be longer than 1000 characters. | `ProjectValidation` for projects and milestones |
 | `DomainError.projectNotFound` | Project not found. | `SaveTaskUseCase`, `DeleteProjectUseCase`, `SaveMilestonesUseCase`, view models when an ID no longer exists |
 | `DomainError.cannotDeleteDefaultProject` | Inbox can't be deleted. | `DeleteProjectUseCase` |
-| `DomainError.milestoneNotFound` | Milestone not found. | Declared; no use case throws it yet |
 | `DomainError.milestoneNotInProject` | The milestone belongs to another project. | `SaveTaskUseCase`, `SaveProjectUseCase`, `SaveMilestonesUseCase`, the SwiftData repositories |
 | `PomodoroError.cycleAlreadyActive` | A Pomodoro cycle is already in progress. | `PomodoroEngine.start`, `StartPomodoroUseCase` |
 | `PomodoroError.noActiveCycle` | There's no Pomodoro cycle in progress. | Pause, Resume, Stop while idle |

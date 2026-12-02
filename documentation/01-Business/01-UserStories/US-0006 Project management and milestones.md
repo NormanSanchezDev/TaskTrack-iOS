@@ -18,6 +18,7 @@ tags:
   - feature/projects
   - feature/pomodoro
   - status/done
+  - priority/high
 related:
   - "[[02-Development/02-Features/Projects]]"
   - "[[02-Development/05-ADR/ADR-0008 Milestones as SwiftData relationship and computed project statistics]]"
@@ -32,6 +33,8 @@ related:
 |-------|-------|
 | Feature | [[02-Development/02-Features/Projects\|Projects]] |
 | Platform | iOS (full); watchOS (description field and data preservation only) |
+| Priority | high |
+| Requested by | Norman Sánchez |
 | Status | done |
 | Extends | [[01-Business/01-UserStories/US-0003 Manage projects\|US-0003]] |
 | Decision | [[02-Development/05-ADR/ADR-0008 Milestones as SwiftData relationship and computed project statistics\|ADR-0008]] |

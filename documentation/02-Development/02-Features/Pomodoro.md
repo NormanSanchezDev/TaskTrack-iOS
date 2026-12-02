@@ -253,6 +253,8 @@ Policy and reasons: [[02-Development/05-ADR/ADR-0006 Pomodoro engine with persis
 
 `FetchFocusStatisticsUseCase` returns `FocusStatistics` for an optional `DateInterval` on `startedAt`. `scheduledFocusDuration` is the part of `completedFocusDuration` closed from the schedule, so the two sources stay separable without claiming iOS verified the user was working.
 
+On iOS, `PomodoroView` shows today's totals under the session dots: focused time (`completedFocusDuration`) and completed Pomodoros (`completedSessions`), for the calendar day of `now`. `PomodoroViewModel` loads them in `loadTasks()` and refreshes them after every command or reconcile; a failed refresh keeps the previous totals.
+
 ## Notifications
 
 | Rule | Detail |

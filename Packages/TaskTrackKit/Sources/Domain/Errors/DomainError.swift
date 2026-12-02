@@ -8,7 +8,6 @@ public enum DomainError: LocalizedError, Equatable {
     case descriptionTooLong
     case projectNotFound
     case cannotDeleteDefaultProject
-    case milestoneNotFound
     case milestoneNotInProject
 
     public var errorDescription: String? {
@@ -19,7 +18,6 @@ public enum DomainError: LocalizedError, Equatable {
         case .descriptionTooLong: "Description can't be longer than \(ProjectValidation.descriptionLimit) characters."
         case .projectNotFound: "Project not found."
         case .cannotDeleteDefaultProject: "Inbox can't be deleted."
-        case .milestoneNotFound: "Milestone not found."
         case .milestoneNotInProject: "The milestone belongs to another project."
         }
     }

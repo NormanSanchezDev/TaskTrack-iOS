@@ -28,7 +28,6 @@ playground.xcworkspace
 
 # Swift Package Manager
 .swiftpm/
-Packages/
 
 # graphify
 graphify-out/

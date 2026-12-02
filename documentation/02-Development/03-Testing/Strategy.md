@@ -34,9 +34,9 @@ vm -> ui: fewer, slower
 |-------|--------|-----------|--------------|-------------|
 | Use cases and services | `DomainTests` | `swift test --package-path Packages/TaskTrackKit` (macOS, no simulator) | `FakeTaskRepository`, `FakeProjectRepository`, `FakeMilestoneRepository`, Pomodoro fakes, `FakeClock` | 103 tests, 16 suites |
 | Repositories and store migration | `DataTests` | Same | In-memory `ModelContainer`; temporary on-disk store for reopening and migration suites | 30 tests, 6 suites |
-| iOS view models | `TaskTrackTests` | Plan `TaskTrack-Unit` | Fakes through `AppContainer(taskRepository:projectRepository:milestoneRepository:pomodoroRepository:)` | 42 tests, 6 suites |
+| iOS view models | `TaskTrackTests` | Plan `TaskTrack-Unit` | Fakes through `AppContainer(taskRepository:projectRepository:milestoneRepository:pomodoroRepository:)` | 44 tests, 6 suites |
 | watchOS view models | `TaskTrackWatch Watch AppTests` | Plan `TaskTrackWatch-Unit` | Fakes through `AppContainer(taskRepository:projectRepository:milestoneRepository:)` | 6 tests, 2 suites |
-| UI | `TaskTrackUITests` | Plan `TaskTrack-UI` | Simulator | Xcode template |
+| UI | `TaskTrackUITests` | Plan `TaskTrack-UI` | Simulator; the app launches with `-ui-testing` and opens `AppContainer.inMemory()` | Launch smoke tests and `ProjectFlowUITests` (2 tests) |
 
 ## What each level proves
 

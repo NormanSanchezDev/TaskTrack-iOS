@@ -36,6 +36,7 @@ struct ViewModelFactory {
             resumePomodoro: container.resumePomodoro,
             stopPomodoro: container.stopPomodoro,
             reconcilePomodoro: container.reconcilePomodoro,
+            fetchFocusStatistics: container.fetchFocusStatistics,
             fetchTasks: container.fetchTasks,
             fetchProjects: container.fetchProjects,
             now: container.now

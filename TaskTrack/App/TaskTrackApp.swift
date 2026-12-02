@@ -10,7 +10,10 @@ import UserNotifications
 
 @main
 struct TaskTrackApp: App {
-    private let container = Result { try AppContainer.live() }
+    /// UI tests launch with `-ui-testing` to start from an empty in-memory store.
+    private let container = Result {
+        try ProcessInfo.processInfo.arguments.contains("-ui-testing") ? AppContainer.inMemory() : AppContainer.live()
+    }
     private let notificationPresenter = PomodoroNotificationPresenter()
 
     init() {

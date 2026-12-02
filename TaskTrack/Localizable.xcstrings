@@ -353,6 +353,17 @@
     "Project" : {
 
     },
+    "pomodoro_today_focus %@ %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today: %1$@ of focus · %2$lld Pomodoros"
+          }
+        }
+      }
+    },
     "project_detail_add_milestone" : {
       "extractionState" : "manual",
       "localizations" : {

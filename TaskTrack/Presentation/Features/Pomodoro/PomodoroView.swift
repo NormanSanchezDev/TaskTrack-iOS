@@ -34,6 +34,10 @@ struct PomodoroView: View {
 
             sessionDots
 
+            Text("pomodoro_today_focus \(viewModel.todayFocusText) \(viewModel.todayFocus.completedSessions)")
+                .font(theme.typography.footnote)
+                .foregroundStyle(theme.colors.textSecondary)
+
             taskInfo
 
             controls

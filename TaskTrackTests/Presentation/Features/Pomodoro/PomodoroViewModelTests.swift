@@ -94,6 +94,20 @@ struct PomodoroViewModelTests {
         #expect(fixture.repository.sessions.first?.status == .completed)
     }
 
+    @Test("Today's focus counts completed focus segments and leaves the running break out")
+    func todayFocusCountsCompletedFocus() async {
+        let fixture = PomodoroFixture()
+        let viewModel = await makeStartedViewModel(for: fixture)
+        #expect(viewModel.todayFocus.completedSessions == 0)
+
+        fixture.clock.advance(by: PomodoroPhase.focus.duration)
+        await viewModel.tick()
+
+        #expect(viewModel.phase == .shortBreak)
+        #expect(viewModel.todayFocus.completedSessions == 1)
+        #expect(viewModel.todayFocus.completedFocusDuration == PomodoroPhase.focus.duration)
+    }
+
     @Test("Pausing freezes the remaining time and resuming continues from it")
     func pauseAndResume() async {
         let fixture = PomodoroFixture()

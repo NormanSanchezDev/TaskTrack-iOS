@@ -105,6 +105,8 @@ final class AppContainer {
         projectRepository: projectRepository,
         now: now
     )
+    private(set) lazy var fetchFocusStatistics: any FetchFocusStatisticsUseCase =
+        DefaultFetchFocusStatisticsUseCase(repository: pomodoroRepository)
 
     init(
         taskRepository: any TaskRepository,

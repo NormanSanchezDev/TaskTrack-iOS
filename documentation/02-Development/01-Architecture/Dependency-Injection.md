@@ -70,7 +70,7 @@ factory -> vm: init(useCases…)
 | `fetchTasks`, `fetchTask`, `saveTask`, `deleteTask` | `private(set) lazy var` | Task use cases |
 | `fetchProjects`, `fetchProject`, `countProjectTasks`, `saveProject`, `deleteProject`, `ensureDefaultProject` | `private(set) lazy var` | Project use cases; `saveProject` receives `now` |
 | `fetchMilestones`, `saveMilestones`, `deleteMilestone`, `fetchProjectStatistics` | `private(set) lazy var` | Milestone and statistics use cases; `saveTask` also receives the milestone repository, `saveMilestones` receives `now`, `fetchProjectStatistics` reads tasks, milestones and Pomodoro sessions |
-| `startPomodoro`, `pausePomodoro`, `resumePomodoro`, `stopPomodoro`, `reconcilePomodoro` | `private(set) lazy var` | Pomodoro use cases; they receive the ports, the task and project repositories and `now`. `FetchFocusStatisticsUseCase` stays in Domain and is registered once a screen consumes it |
+| `startPomodoro`, `pausePomodoro`, `resumePomodoro`, `stopPomodoro`, `reconcilePomodoro` | `private(set) lazy var` | Pomodoro use cases; they receive the ports, the task and project repositories and `now`. `fetchFocusStatistics` (`DefaultFetchFocusStatisticsUseCase`) feeds today's focus in `PomodoroViewModel` |
 
 The watchOS `AppContainer` has no Pomodoro: `init(taskRepository:projectRepository:milestoneRepository:)` or `init(modelContainer:)`, and ten use cases (tasks and projects). It builds `SwiftDataMilestoneRepository` only because `SaveTaskUseCase` needs it.
 
